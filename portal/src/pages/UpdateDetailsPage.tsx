@@ -7,6 +7,7 @@
 import { useBotGuard } from '@botguard/sdk/react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { callPortalEndpoint, type PortalApiResult } from '../api.js';
+import { LiveSessionTelemetryAside } from '../components/LiveSessionTelemetryAside.js';
 
 export function UpdateDetailsPage(): ReactNode {
   const { assessWithStepUp } = useBotGuard();
@@ -20,14 +21,14 @@ export function UpdateDetailsPage(): ReactNode {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<PortalApiResult | null>(null);
 
+  const touchedFields: string[] = [];
+  if (fullName.trim().length > 0) touchedFields.push('name');
+  if (address.trim().length > 0) touchedFields.push('address');
+  if (pincode.trim().length > 0) touchedFields.push('pincode');
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fieldsUpdated: string[] = [];
-    if (fullName.trim().length > 0) fieldsUpdated.push('name');
-    if (address.trim().length > 0) fieldsUpdated.push('address');
-    if (pincode.trim().length > 0) fieldsUpdated.push('pincode');
-
-    if (fieldsUpdated.length === 0) {
+    if (touchedFields.length === 0) {
       setValidationError('Fill at least one synthetic demographic field before submitting.');
       return;
     }
@@ -43,7 +44,7 @@ export function UpdateDetailsPage(): ReactNode {
         '/portal-api/details/update',
         {
           action: 'details_update',
-          fields_updated: fieldsUpdated,
+          fields_updated: touchedFields,
           city_code: city,
           language_code: language,
           confirmed: true,
@@ -56,6 +57,18 @@ export function UpdateDetailsPage(): ReactNode {
     }
   };
 
+  const wirePreview = JSON.stringify(
+    {
+      action: 'details_update',
+      fields_updated: touchedFields,
+      city_code: city,
+      language_code: language,
+      confirmed,
+    },
+    null,
+    2,
+  );
+
   return (
     <div className="portal-workspace">
       <section
@@ -65,8 +78,9 @@ export function UpdateDetailsPage(): ReactNode {
       >
         <h2 id="update-details-heading">Update details</h2>
         <p className="portal-page-lead">
-          Submit synthetic demographic updates to exercise natural multi-field typing and pointer
-          cadence. Only modified field names and coarse dropdown codes are sent to the demo API.
+          Submit synthetic demographic updates to exercise multi-field typing and pointer cadence.
+          Notice in the live wire preview that only touched field keys and enum codes leave the
+          browser.
         </p>
 
         <form onSubmit={(e) => void handleSubmit(e)} noValidate className="portal-form">
@@ -222,31 +236,14 @@ export function UpdateDetailsPage(): ReactNode {
         )}
       </section>
 
-      <aside className="portal-receipt-aside" aria-label="Demographic update privacy ledger">
-        <h3>Field-level privacy boundary</h3>
-        <dl className="portal-receipt-dl">
-          <div>
-            <dt>Protected action</dt>
-            <dd>
-              <code>details_update</code> (multi-modality mouse + keyboard fusion)
-            </dd>
-          </div>
-          <div>
-            <dt>Request body sent</dt>
-            <dd>
-              Only touched field keys (<code>name</code>, <code>address</code>, <code>pincode</code>
-              ) and coarse city/language enum codes.
-            </dd>
-          </div>
-          <div>
-            <dt>Keystroke safety</dt>
-            <dd>
-              Dwell and flight timings are bucketed strictly by coarse key class; typed names and
-              street addresses remain in local React state only.
-            </dd>
-          </div>
-        </dl>
-      </aside>
+      <LiveSessionTelemetryAside
+        ariaLabel="Demographic update live telemetry and privacy inspector"
+        heading="Live kinematic & wire inspector"
+        actionName="details_update"
+        sensitivityLabel="high sensitivity"
+        wirePayloadPreview={wirePreview}
+        neverSentSummary="Typed resident names, street lines, and PIN digits stay strictly in local component state and are never serialized."
+      />
     </div>
   );
 }

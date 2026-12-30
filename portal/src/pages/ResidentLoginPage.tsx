@@ -7,6 +7,7 @@
 import { useBotGuard } from '@botguard/sdk/react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { callPortalEndpoint, type PortalApiResult } from '../api.js';
+import { LiveSessionTelemetryAside } from '../components/LiveSessionTelemetryAside.js';
 
 export function ResidentLoginPage(): ReactNode {
   const { assessWithStepUp } = useBotGuard();
@@ -38,6 +39,15 @@ export function ResidentLoginPage(): ReactNode {
       setSubmitting(false);
     }
   };
+
+  const wirePreview = JSON.stringify(
+    {
+      action: 'otp_request',
+      identifier_length: identifier.trim().length,
+    },
+    null,
+    2,
+  );
 
   return (
     <div className="portal-workspace">
@@ -117,29 +127,14 @@ export function ResidentLoginPage(): ReactNode {
         )}
       </section>
 
-      <aside className="portal-receipt-aside" aria-label="OTP flow privacy ledger">
-        <h3>Telemetry &amp; privacy receipt</h3>
-        <dl className="portal-receipt-dl">
-          <div>
-            <dt>Protected action</dt>
-            <dd>
-              <code>otp_request</code> (high-sensitivity policy threshold)
-            </dd>
-          </div>
-          <div>
-            <dt>What leaves the browser</dt>
-            <dd>
-              Coarse identifier character count (<code>identifier_length</code>), timing intervals
-              by key class (<code>digit</code>, <code>punct</code>), and signed{' '}
-              <code>X-Human-Token</code>.
-            </dd>
-          </div>
-          <div>
-            <dt>What never leaves the browser</dt>
-            <dd>Typed identifier digits, clipboard contents, or raw numerical risk scores.</dd>
-          </div>
-        </dl>
-      </aside>
+      <LiveSessionTelemetryAside
+        ariaLabel="OTP flow live telemetry and privacy inspector"
+        heading="Live kinematic & wire inspector"
+        actionName="otp_request"
+        sensitivityLabel="high sensitivity"
+        wirePayloadPreview={wirePreview}
+        neverSentSummary="Typed identifier digits, key identities, clipboard strings, and raw risk scores never leave browser memory."
+      />
     </div>
   );
 }

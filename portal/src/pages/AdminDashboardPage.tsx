@@ -1,10 +1,16 @@
 /**
- * Phase 9 Operational Admin Dashboard (`P9-02`) styled in Option 1 ("Telemetry Bench").
+ * Operational Security Console (`AdminDashboardPage.tsx` — Phase 9 `P9-02`).
  *
- * Implements the 6 operational views + integration reference on a calm, high-density
- * engineering surface with strict `tabular-nums`, semantic-only status encoding
- * (`allow` = emerald, `challenge` = warm amber, `deny` = muted oxide crimson),
- * custom interactive SVG chart tooltips, and full light/dark token parity.
+ * Structured after WorkOS Radar, Linear Analytics, and Datadog Observability:
+ *  - Compact single-plane command toolbar with recessed segmented view switcher.
+ *  - Row 1: Unified 4-cell flush hairline KPI ribbon with proportional stacked decision meter
+ *    and latency P95 SLO gauge.
+ *  - Row 2: Side-by-side analytical chart pair (`Risk Score Distribution` with shaded policy
+ *    threshold zones + `Simulator Tier Outcomes` with inline caught-rate meters).
+ *  - Row 3: Master-detail Session Workbench (`Assessments Stream` + `Session Inspector`)
+ *    followed by a clean 2-column engineering key-value Kinematics Ledger (zero nested-card bloat).
+ *  - Row 4: Compact Governance pair (`Analyst Feedback Queue` + `Privacy & Retention`) and
+ *    3-step SDK Integration strip.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -251,26 +257,27 @@ export function AdminDashboardPage({
   };
 
   const passiveSimTiers = simResults.tiers.filter((t) => t.protection_mode === 'passive');
+  const allowPct = Math.max(0, Math.min(100, overview.decision_rates.allow * 100));
+  const challengePct = Math.max(0, Math.min(100, overview.decision_rates.challenge * 100));
+  const denyPct = Math.max(0, Math.min(100, overview.decision_rates.deny * 100));
+  const p95BudgetPct = Math.min(100, Math.max(4, (overview.latency_ms.p95 / 50) * 100));
 
   return (
     <div data-testid="page-admin-dashboard" className="admin-dashboard bench-root">
-      {/* Top Command & Authentication Bar */}
-      <section aria-labelledby="admin-dashboard-heading" className="bench-panel bench-command-bar">
-        <div className="bench-command-top">
-          <div>
-            <div className="bench-badge-row">
-              <span className="bench-pill" data-tone="allow">
-                Telemetry bench
-              </span>
-              <span className="bench-pill">mode: {overview.protection_mode}</span>
-            </div>
+      {/* Compact Command Toolbar */}
+      <section aria-labelledby="admin-dashboard-heading" className="bench-toolbar">
+        <div className="bench-toolbar-row">
+          <div className="bench-title-group">
             <h2 id="admin-dashboard-heading" className="bench-title">
-              Operational BotGuard Dashboard
+              BotGuard Security Console
             </h2>
-            <p className="bench-subtitle">{overview.auth_note}</p>
+            <span className="bench-pill" data-tone="allow">
+              mode: {overview.protection_mode}
+            </span>
+            <span className="bench-pill">window: {overview.window_minutes}m</span>
           </div>
 
-          <div className="bench-auth-controls">
+          <div className="bench-controls-inline">
             <label htmlFor="admin-api-key-input" className="bench-label">
               Admin Key
             </label>
@@ -293,6 +300,53 @@ export function AdminDashboardPage({
           </div>
         </div>
 
+        <div className="bench-toolbar-row">
+          {/* Recessed Segmented View Switcher */}
+          <div
+            role="group"
+            aria-label="Admin console views"
+            data-testid="admin-subnav-tabs"
+            className="bench-segmented"
+          >
+            {(
+              [
+                { id: 'all', label: 'Control Room', testId: 'admin-tab-all' },
+                {
+                  id: 'kinematics',
+                  label: 'Sessions & Kinematics',
+                  testId: 'admin-tab-kinematics',
+                },
+                {
+                  id: 'analytics',
+                  label: 'Distributions & Tiers',
+                  testId: 'admin-tab-analytics',
+                },
+                {
+                  id: 'integration',
+                  label: 'SDK Integration',
+                  testId: 'admin-tab-integration',
+                },
+              ] as const
+            ).map((tab) => {
+              const isTabActive = activeAdminTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-testid={tab.testId}
+                  aria-pressed={isTabActive}
+                  onClick={() => setActiveAdminTab(tab.id)}
+                  className="bench-seg-btn"
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="bench-auth-footnote">{overview.auth_note}</p>
+        </div>
+
         {errorMsg && (
           <div role="alert" data-testid="admin-error-banner" className="bench-alert">
             {errorMsg}
@@ -304,52 +358,9 @@ export function AdminDashboardPage({
             {statusNotice}
           </div>
         )}
-
-        {/* Segmented Sub-Navigation */}
-        <div
-          role="group"
-          aria-label="Admin console views"
-          data-testid="admin-subnav-tabs"
-          className="bench-tabs"
-        >
-          {(
-            [
-              { id: 'all', label: 'All operational views', testId: 'admin-tab-all' },
-              {
-                id: 'kinematics',
-                label: 'Session kinematics & 13-rule inspector',
-                testId: 'admin-tab-kinematics',
-              },
-              {
-                id: 'analytics',
-                label: 'Traffic & simulator analytics',
-                testId: 'admin-tab-analytics',
-              },
-              {
-                id: 'integration',
-                label: 'SDK integration reference',
-                testId: 'admin-tab-integration',
-              },
-            ] as const
-          ).map((tab) => {
-            const isTabActive = activeAdminTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                data-testid={tab.testId}
-                aria-pressed={isTabActive}
-                onClick={() => setActiveAdminTab(tab.id)}
-                className="bench-tab"
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
       </section>
 
-      {/* 1. SYSTEM OVERVIEW & ACTIVE MODELS */}
+      {/* ROW 1: FLUSH 4-CELL KPI TELEMETRY RIBBON */}
       <section
         aria-labelledby="view-overview-heading"
         data-testid="dashboard-overview"
@@ -357,41 +368,49 @@ export function AdminDashboardPage({
           display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
         }}
       >
-        <div className="bench-section-head">
-          <h3 id="view-overview-heading" className="bench-section-title">
-            1. System Overview &amp; Active Models
-          </h3>
-        </div>
+        <h3 id="view-overview-heading" className="bench-sr-only">
+          System overview and active models
+        </h3>
 
-        <div className="bench-kpi-grid">
-          <div className="bench-kpi-card" data-testid="metric-rpm">
-            <div className="bench-kpi-label">Requests / Min (5m window)</div>
-            <div className="bench-kpi-value">{overview.requests_per_minute.toFixed(1)}</div>
+        <div className="bench-kpi-ribbon">
+          <div className="bench-kpi-cell" data-testid="metric-rpm">
+            <div className="bench-kpi-label">Throughput (5m rolling)</div>
+            <div>
+              <span className="bench-kpi-value">{overview.requests_per_minute.toFixed(1)}</span>
+              <span className="bench-kpi-unit"> req/min</span>
+            </div>
             <div className="bench-kpi-meta">
               Total assessments: <strong>{overview.total_assessments}</strong> | Last 1m:{' '}
               <strong>{overview.requests_last_1m}</strong>
             </div>
           </div>
 
-          <div className="bench-kpi-card" data-testid="metric-decisions">
-            <div className="bench-kpi-label">Allow / Challenge / Deny Split</div>
+          <div className="bench-kpi-cell" data-testid="metric-decisions">
+            <div className="bench-kpi-label">Decision Split (Allow / Challenge / Deny)</div>
             <div className="bench-kpi-split">
               <span className="bench-split-allow">{overview.decisions.allow}A</span>
               <span className="bench-split-challenge">{overview.decisions.challenge}C</span>
               <span className="bench-split-deny">{overview.decisions.deny}D</span>
             </div>
+            <div className="bench-meter-bar" aria-hidden="true">
+              <div className="bench-meter-seg-allow" style={{ width: `${allowPct}%` }} />
+              <div className="bench-meter-seg-challenge" style={{ width: `${challengePct}%` }} />
+              <div className="bench-meter-seg-deny" style={{ width: `${denyPct}%` }} />
+            </div>
             <div className="bench-kpi-meta">
-              Allow {(overview.decision_rates.allow * 100).toFixed(1)}% | Challenge{' '}
-              {(overview.decision_rates.challenge * 100).toFixed(1)}% | Deny{' '}
-              {(overview.decision_rates.deny * 100).toFixed(1)}%
+              Allow {allowPct.toFixed(1)}% | Challenge {challengePct.toFixed(1)}% | Deny{' '}
+              {denyPct.toFixed(1)}%
             </div>
           </div>
 
-          <div className="bench-kpi-card" data-testid="metric-latency">
-            <div className="bench-kpi-label">Scoring Latency (ms)</div>
-            <div className="bench-kpi-value">
-              {overview.latency_ms.p50.toFixed(2)}
+          <div className="bench-kpi-cell" data-testid="metric-latency">
+            <div className="bench-kpi-label">Scoring Latency (50 ms P95 SLO)</div>
+            <div>
+              <span className="bench-kpi-value">{overview.latency_ms.p50.toFixed(2)}</span>
               <span className="bench-kpi-unit"> ms p50</span>
+            </div>
+            <div className="bench-meter-bar" aria-hidden="true">
+              <div className="bench-meter-seg-allow" style={{ width: `${p95BudgetPct}%` }} />
             </div>
             <div className="bench-kpi-meta">
               Mean: {overview.latency_ms.mean.toFixed(2)} ms | p95:{' '}
@@ -399,134 +418,238 @@ export function AdminDashboardPage({
             </div>
           </div>
 
-          <div className="bench-kpi-card" data-testid="metric-models">
-            <div className="bench-kpi-label">Loaded ONNX Models</div>
-            <div className="bench-model-grid">
-              <div>
-                <span className="bench-model-key">mouse: </span>
-                <span className="bench-model-val">{overview.model_versions.mouse ?? 'none'}</span>
-              </div>
-              <div>
-                <span className="bench-model-key">keyboard: </span>
-                <span className="bench-model-val">
-                  {overview.model_versions.keyboard ?? 'none'}
-                </span>
-              </div>
-              <div>
-                <span className="bench-model-key">fusion: </span>
-                <span className="bench-model-val">{overview.model_versions.fusion ?? 'none'}</span>
-              </div>
-              <div>
-                <span className="bench-model-key">touch: </span>
-                <span className="bench-model-key">
-                  {overview.model_versions.touch ?? 'skipped (P8)'}
-                </span>
-              </div>
+          <div className="bench-kpi-cell" data-testid="metric-models">
+            <div className="bench-kpi-label">Active ONNX Inference Runtime</div>
+            <div className="bench-model-table">
+              <span className="bench-model-key">mouse</span>
+              <span className="bench-model-val">{overview.model_versions.mouse ?? 'none'}</span>
+              <span className="bench-model-key">keyboard</span>
+              <span className="bench-model-val">{overview.model_versions.keyboard ?? 'none'}</span>
+              <span className="bench-model-key">fusion</span>
+              <span className="bench-model-val">{overview.model_versions.fusion ?? 'none'}</span>
+              <span className="bench-model-key">touch</span>
+              <span className="bench-model-key">
+                {overview.model_versions.touch ?? 'skipped (P8)'}
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. SCORE DISTRIBUTION HISTOGRAM WITH POLICY THRESHOLD LINES */}
-      <section
-        aria-labelledby="view-scores-heading"
-        data-testid="dashboard-scores"
-        className="bench-panel"
+      {/* ROW 2: SIDE-BY-SIDE ANALYTICAL CHARTS PAIR (SCORE HISTOGRAM + SIMULATOR TIERS) */}
+      <div
+        className="bench-analytics-pair"
         style={{
-          display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
+          display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'grid' : 'none',
         }}
       >
-        <div className="bench-section-head">
-          <div>
-            <h3 id="view-scores-heading" className="bench-section-title">
-              2. Risk Score Distribution &amp; Policy Thresholds
-            </h3>
-            <p className="bench-section-caption">
-              Stacked decision histogram across <code>[0.0, 1.0]</code> with policy reference lines
-              (<code>allow_below={activeThreshold.allow_below.toFixed(2)}</code>,{' '}
-              <code>deny_at_or_above={activeThreshold.deny_at_or_above.toFixed(2)}</code>).
-            </p>
+        {/* Left: Risk Score Distribution Histogram with Shaded Policy Threshold Zones */}
+        <section
+          aria-labelledby="view-scores-heading"
+          data-testid="dashboard-scores"
+          className="bench-panel"
+        >
+          <div className="bench-section-head">
+            <div>
+              <h3 id="view-scores-heading" className="bench-section-title">
+                Risk Score Distribution &amp; Threshold Zones
+              </h3>
+              <p className="bench-section-caption">
+                Shaded policy zones across <code>[0.0, 1.0]</code> (
+                <code>allow &lt; {activeThreshold.allow_below.toFixed(2)}</code>,{' '}
+                <code>deny &gt;= {activeThreshold.deny_at_or_above.toFixed(2)}</code>).
+              </p>
+            </div>
+
+            <div className="bench-controls-inline">
+              <label htmlFor="sensitivity-select" className="bench-label">
+                Policy
+              </label>
+              <select
+                id="sensitivity-select"
+                data-testid="sensitivity-select"
+                value={selectedSensitivity}
+                onChange={(e) =>
+                  setSelectedSensitivity(e.target.value as 'high' | 'medium' | 'low')
+                }
+                className="bench-select"
+              >
+                <option value="high">high (otp_request, details_update)</option>
+                <option value="medium">medium (centre_search, login)</option>
+                <option value="low">low (page_view)</option>
+              </select>
+            </div>
           </div>
 
-          <div className="bench-auth-controls">
-            <label htmlFor="sensitivity-select" className="bench-label">
-              Threshold class
-            </label>
-            <select
-              id="sensitivity-select"
-              data-testid="sensitivity-select"
-              value={selectedSensitivity}
-              onChange={(e) => setSelectedSensitivity(e.target.value as 'high' | 'medium' | 'low')}
-              className="bench-select"
+          <ResponsiveContainer height={240}>
+            <BarChart
+              data={scores.bins as unknown as ReadonlyArray<Record<string, unknown>>}
+              ariaLabel="Risk score distribution histogram with threshold lines"
+              testId="scores-histogram-svg"
             >
-              <option value="high">high (otp_request, details_update)</option>
-              <option value="medium">medium (centre_search, login)</option>
-              <option value="low">low (page_view)</option>
-            </select>
+              <CartesianGrid strokeDasharray="2 3" />
+              <XAxis dataKey="label" />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Legend />
+              <Bar
+                dataKey="allow"
+                name="Allow"
+                stackId="decisions"
+                fill="var(--status-allow-chart)"
+              />
+              <Bar
+                dataKey="challenge"
+                name="Challenge"
+                stackId="decisions"
+                fill="var(--status-challenge-chart)"
+              />
+              <Bar dataKey="deny" name="Deny" stackId="decisions" fill="var(--status-deny-chart)" />
+              <ReferenceLine
+                x={activeThreshold.allow_below}
+                label={`allow < ${activeThreshold.allow_below.toFixed(2)}`}
+                stroke="var(--status-allow-fg)"
+              />
+              <ReferenceLine
+                x={activeThreshold.deny_at_or_above}
+                label={`deny >= ${activeThreshold.deny_at_or_above.toFixed(2)}`}
+                stroke="var(--status-deny-fg)"
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </section>
+
+        {/* Right: Bot Simulator Outcomes per Tier */}
+        <section
+          aria-labelledby="view-sim-results-heading"
+          data-testid="dashboard-sim-results"
+          className="bench-panel"
+        >
+          <div className="bench-section-head">
+            <div>
+              <h3 id="view-sim-results-heading" className="bench-section-title">
+                Adversarial Simulator Outcomes by Tier
+              </h3>
+              <p className="bench-section-caption">
+                {simResults.disclaimer} Runs: <strong>{simResults.total_runs}</strong>.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <ResponsiveContainer height={250}>
-          <BarChart
-            data={scores.bins as unknown as ReadonlyArray<Record<string, unknown>>}
-            ariaLabel="Risk score distribution histogram with threshold lines"
-            testId="scores-histogram-svg"
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="label" />
-            <YAxis allowDecimals={false} />
-            <Tooltip />
-            <Legend />
-            <Bar
-              dataKey="allow"
-              name="Allow"
-              stackId="decisions"
-              fill="var(--status-allow-chart)"
-            />
-            <Bar
-              dataKey="challenge"
-              name="Challenge"
-              stackId="decisions"
-              fill="var(--status-challenge-chart)"
-            />
-            <Bar dataKey="deny" name="Deny" stackId="decisions" fill="var(--status-deny-chart)" />
-            <ReferenceLine
-              x={activeThreshold.allow_below}
-              label={`allow < ${activeThreshold.allow_below.toFixed(2)}`}
-              stroke="var(--status-allow-fg)"
-            />
-            <ReferenceLine
-              x={activeThreshold.deny_at_or_above}
-              label={`deny >= ${activeThreshold.deny_at_or_above.toFixed(2)}`}
-              stroke="var(--status-deny-fg)"
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </section>
+          {passiveSimTiers.length > 0 && (
+            <ResponsiveContainer height={176}>
+              <BarChart
+                data={passiveSimTiers as unknown as ReadonlyArray<Record<string, unknown>>}
+                height={186}
+                ariaLabel="Simulator outcomes by bot tier in passive mode"
+                testId="sim-results-chart-svg"
+              >
+                <CartesianGrid strokeDasharray="2 3" />
+                <XAxis dataKey="tier" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Bar
+                  dataKey="allowed"
+                  name="Allowed"
+                  stackId="sim"
+                  fill="var(--status-allow-chart)"
+                />
+                <Bar
+                  dataKey="challenged"
+                  name="Challenged"
+                  stackId="sim"
+                  fill="var(--status-challenge-chart)"
+                />
+                <Bar dataKey="denied" name="Denied" stackId="sim" fill="var(--status-deny-chart)" />
+                <Bar
+                  dataKey="blocked_at_api"
+                  name="Blocked (401)"
+                  stackId="sim"
+                  fill="var(--status-blocked-chart)"
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
 
-      {/* 3. SESSION ASSESSMENTS & DERIVED FEATURE INSPECTOR */}
+          <div className="bench-table-scroll">
+            <table data-testid="sim-results-table" className="bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Allow</th>
+                  <th scope="col">Chal</th>
+                  <th scope="col">Deny</th>
+                  <th scope="col">401</th>
+                  <th scope="col">Caught</th>
+                  <th scope="col">Latency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {simResults.tiers.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} style={{ textAlign: 'center', padding: '14px 10px' }}>
+                      No simulator runs recorded yet in sim_runs.jsonl.
+                    </td>
+                  </tr>
+                ) : (
+                  simResults.tiers.map((row) => {
+                    const caughtPct = Math.max(0, Math.min(100, row.caught_rate * 100));
+                    return (
+                      <tr key={`${row.protection_mode}-${row.tier}`}>
+                        <td className="bench-mono">{row.protection_mode}</td>
+                        <td className="bench-mono">{row.tier}</td>
+                        <td className="bench-mono">{row.total}</td>
+                        <td className="bench-mono">{row.allowed}</td>
+                        <td className="bench-mono">{row.challenged}</td>
+                        <td className="bench-mono">{row.denied}</td>
+                        <td className="bench-mono">{row.blocked_at_api}</td>
+                        <td className="bench-mono">
+                          <div className="bench-rate-cell">
+                            <span className="bench-inline-track" aria-hidden="true">
+                              <span
+                                className="bench-inline-fill"
+                                style={{ width: `${caughtPct}%` }}
+                              />
+                            </span>
+                            <span>{caughtPct.toFixed(1)}%</span>
+                          </div>
+                        </td>
+                        <td className="bench-mono">{row.mean_latency_ms.toFixed(2)} ms</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {/* ROW 3: SESSION STREAM & DERIVED KINEMATICS WORKBENCH */}
       <section
         aria-labelledby="view-session-detail-heading"
         data-testid="dashboard-session-detail"
         className="bench-panel"
         style={{
-          display: activeAdminTab === 'all' || activeAdminTab === 'kinematics' ? 'block' : 'none',
+          display: activeAdminTab === 'all' || activeAdminTab === 'kinematics' ? 'flex' : 'none',
         }}
       >
         <div className="bench-section-head">
           <div>
             <h3 id="view-session-detail-heading" className="bench-section-title">
-              3. Session Assessments &amp; Derived Feature Inspector
+              Session Event Stream &amp; Derived Kinematics Inspector
             </h3>
             <p className="bench-section-caption">
-              Inspect per-session decision, risk band, fired rules, and top contributing derived
-              features (raw coordinate and keystroke traces are never persisted).
+              Select any assessment row (click or <code>Tab</code> + <code>Enter</code>) to inspect
+              fired integrity rules and derived biomechanical features. Raw traces are never stored.
             </p>
           </div>
 
-          <div className="bench-auth-controls">
+          <div className="bench-controls-inline">
             <label htmlFor="decision-filter-select" className="bench-label">
-              Filter decision
+              Verdict
             </label>
             <select
               id="decision-filter-select"
@@ -544,24 +667,24 @@ export function AdminDashboardPage({
         </div>
 
         <div className="bench-master-detail">
-          {/* Left: Assessments Table */}
+          {/* Left: Assessments Stream Table */}
           <div className="bench-table-scroll">
             <table data-testid="assessments-table" className="bench-table">
               <thead>
                 <tr>
-                  <th scope="col">ID</th>
+                  <th scope="col">Session ID</th>
                   <th scope="col">Action</th>
-                  <th scope="col">Decision</th>
+                  <th scope="col">Verdict</th>
                   <th scope="col">Score</th>
                   <th scope="col">Rules</th>
-                  <th scope="col">Feedback</th>
+                  <th scope="col">Label</th>
                 </tr>
               </thead>
               <tbody>
                 {assessments.items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: '18px 10px' }}>
-                      No assessments recorded yet. Execute a portal flow or simulator run.
+                    <td colSpan={6} style={{ textAlign: 'center', padding: '20px 10px' }}>
+                      No assessments recorded yet. Run a resident flow or simulator session.
                     </td>
                   </tr>
                 ) : (
@@ -604,13 +727,13 @@ export function AdminDashboardPage({
             </table>
           </div>
 
-          {/* Right: Session Detail Inspector */}
+          {/* Right: Focused Session Verdict & Factor Inspector */}
           <div data-testid="session-inspector-pane" className="bench-inspector">
             {selectedDetail ? (
               <>
                 <div className="bench-inspector-head">
                   <div>
-                    <div className="bench-kpi-label">Session Assessment ID</div>
+                    <div className="bench-kpi-label">Inspected Assessment ID</div>
                     <div data-testid="detail-assessment-id" className="bench-mono">
                       {selectedDetail.id}
                     </div>
@@ -622,10 +745,36 @@ export function AdminDashboardPage({
                   </span>
                 </div>
 
-                <div>
+                <div className="bench-kpi-meta">
                   Action: <code>{selectedDetail.action}</code> | Device:{' '}
-                  <code>{selectedDetail.device_class ?? 'desktop'}</code> | Latency:{' '}
+                  <code>{selectedDetail.device_class ?? 'desktop'}</code> | Eval:{' '}
                   <code>{selectedDetail.latency_ms?.toFixed(2) ?? '0.00'} ms</code>
+                </div>
+
+                {/* Flush 4-cell Modality Sub-Score Strip */}
+                <div data-testid="detail-sub-scores" className="bench-subscore-strip">
+                  {[
+                    { label: 'Fused Score', val: selectedDetail.score },
+                    {
+                      label: 'Mouse ML',
+                      val: selectedDetail.sub_scores?.mouse_score ?? null,
+                    },
+                    {
+                      label: 'Keyboard ML',
+                      val: selectedDetail.sub_scores?.keyboard_score ?? null,
+                    },
+                    {
+                      label: '13-Rule Env',
+                      val: selectedDetail.sub_scores?.rule_score ?? null,
+                    },
+                  ].map((sc) => (
+                    <div key={sc.label} className="bench-subscore-cell">
+                      <div className="bench-kpi-label">{sc.label}</div>
+                      <div className="bench-stat-cell-val">
+                        {sc.val !== null && sc.val !== undefined ? Number(sc.val).toFixed(3) : '-'}
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
                 <div>
@@ -640,13 +789,11 @@ export function AdminDashboardPage({
                 </div>
 
                 <div>
-                  <div className="bench-kpi-label">
-                    Top Contributing Derived Features (no raw traces)
-                  </div>
+                  <div className="bench-kpi-label">Top Contributing Derived Factors</div>
                   <ul
                     data-testid="detail-top-features"
                     className="bench-mono"
-                    style={{ margin: '4px 0 0', paddingLeft: '18px' }}
+                    style={{ margin: '4px 0 0', paddingLeft: '16px' }}
                   >
                     {selectedDetail.top_contributing_features.length === 0 ? (
                       <li>No behavioural feature factors recorded</li>
@@ -670,33 +817,7 @@ export function AdminDashboardPage({
                   </div>
                 )}
 
-                {/* Per-Modality Score Breakdown */}
-                <div data-testid="detail-sub-scores" className="bench-subscore-grid">
-                  {[
-                    { label: 'Final Verdict Score', val: selectedDetail.score },
-                    {
-                      label: 'Mouse ML Score',
-                      val: selectedDetail.sub_scores?.mouse_score ?? null,
-                    },
-                    {
-                      label: 'Keyboard ML Score',
-                      val: selectedDetail.sub_scores?.keyboard_score ?? null,
-                    },
-                    {
-                      label: '13-Rule Env Score',
-                      val: selectedDetail.sub_scores?.rule_score ?? null,
-                    },
-                  ].map((sc) => (
-                    <div key={sc.label} className="bench-stat-cell">
-                      <div className="bench-kpi-label">{sc.label}</div>
-                      <div className="bench-stat-cell-val">
-                        {sc.val !== null && sc.val !== undefined ? Number(sc.val).toFixed(3) : '-'}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="bench-auth-controls">
+                <div className="bench-controls-inline">
                   <button
                     type="button"
                     data-testid="mark-fp-btn"
@@ -726,29 +847,20 @@ export function AdminDashboardPage({
                 </div>
               </>
             ) : (
-              <div>Select an assessment row to inspect derived features and rule evaluations.</div>
+              <div className="bench-section-caption">
+                Select an assessment row to inspect derived features and rule evaluations.
+              </div>
             )}
           </div>
         </div>
 
-        {/* DETAILED USER MOUSE & KEYBOARD KINEMATICS + 13-RULE CHECKLIST */}
+        {/* Clean Two-Column Engineering Key-Value Kinematics Ledger */}
         {selectedDetail && (
           <div data-testid="kinematics-deep-inspector" className="bench-kinematics-wrap">
-            <div>
-              <h4 className="bench-section-title">
-                Per-Session Mouse &amp; Keyboard Kinematics + 13-Rule Checklist
-              </h4>
-              <p className="bench-section-caption">
-                Derived biomechanical and timing statistics for session{' '}
-                <code>{selectedDetail.id.slice(0, 8)}</code>. Only mathematical aggregates and
-                coarse key classes are computed; typed characters are never collected.
-              </p>
-            </div>
-
             <div className="bench-two-col">
-              {/* Mouse Kinematics Card */}
-              <div data-testid="detail-mouse-kinematics" className="bench-subpanel">
-                <div className="bench-section-head" style={{ marginBottom: 0 }}>
+              {/* Mouse Kinematics Ledger */}
+              <div data-testid="detail-mouse-kinematics" className="bench-ledger-box">
+                <div className="bench-ledger-header">
                   <strong>Mouse Trajectory Kinematics (120 features)</strong>
                   <span className="bench-pill">
                     score:{' '}
@@ -772,7 +884,7 @@ export function AdminDashboardPage({
                   const entries = Object.entries(mk);
                   if (entries.length === 0) {
                     return (
-                      <div className="bench-section-caption">
+                      <div className="bench-section-caption" style={{ padding: '12px 14px' }}>
                         No mouse movement recorded in this session (keyboard-only or direct API
                         request).
                       </div>
@@ -781,45 +893,44 @@ export function AdminDashboardPage({
                   const fmt = (key: string, unit = ''): string =>
                     mk[key] !== undefined ? `${Number(mk[key]).toFixed(3)}${unit}` : '-';
                   const highlights = [
-                    { label: 'Path Straightness (0-1)', value: fmt('straightness_mean') },
+                    { label: 'Straightness', value: fmt('straightness_mean') },
                     { label: 'Mean Speed', value: fmt('speed_mean_mean', ' px/s') },
                     { label: 'Peak Speed', value: fmt('speed_max_max', ' px/s') },
-                    { label: 'Speed Std Dev', value: fmt('speed_std_mean', ' px/s') },
-                    { label: 'Mean Acceleration', value: fmt('acc_mean_mean', ' px/s2') },
-                    { label: 'Jerk Smoothness', value: fmt('jerk_mean_abs_mean') },
-                    { label: 'Path Curvature', value: fmt('curvature_mean_abs_mean') },
-                    { label: 'Direction Changes', value: fmt('n_direction_changes_mean') },
-                    { label: 'Click Hold Dwell', value: fmt('click_dwell_mean_mean', ' ms') },
-                    { label: 'Sampling dt Mean', value: fmt('dt_mean_mean', ' ms') },
-                    { label: 'Sampling dt Std', value: fmt('dt_std_mean', ' ms') },
-                    { label: 'Window Points', value: fmt('window_n_points') },
+                    { label: 'Speed Std', value: fmt('speed_std_mean', ' px/s') },
+                    { label: 'Mean Accel', value: fmt('acc_mean_mean', ' px/s2') },
+                    { label: 'Jerk Abs', value: fmt('jerk_mean_abs_mean') },
+                    { label: 'Curvature', value: fmt('curvature_mean_abs_mean') },
+                    { label: 'Click Dwell', value: fmt('click_dwell_mean_mean', ' ms') },
                   ];
                   return (
                     <>
-                      <div className="bench-highlight-grid">
+                      <div className="bench-kv-grid">
                         {highlights.map((h) => (
-                          <div key={h.label} className="bench-stat-cell">
-                            <div className="bench-kpi-label">{h.label}</div>
-                            <div className="bench-stat-cell-val">{h.value}</div>
+                          <div key={h.label} className="bench-kv-row">
+                            <span className="bench-kv-key">{h.label}</span>
+                            <span className="bench-kv-val">{h.value}</span>
                           </div>
                         ))}
                       </div>
-                      <div className="bench-raw-scroll">
-                        {entries.map(([k, v]) => (
-                          <div key={k} className="bench-raw-row">
-                            <span>{k}</span>
-                            <strong>{Number(v).toFixed(4)}</strong>
-                          </div>
-                        ))}
-                      </div>
+                      <details className="bench-raw-details">
+                        <summary>All {entries.length} derived mouse vector values</summary>
+                        <div className="bench-raw-scroll">
+                          {entries.map(([k, v]) => (
+                            <div key={k} className="bench-raw-row">
+                              <span>{k}</span>
+                              <strong>{Number(v).toFixed(4)}</strong>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
                     </>
                   );
                 })()}
               </div>
 
-              {/* Keyboard Kinematics Card */}
-              <div data-testid="detail-keyboard-kinematics" className="bench-subpanel">
-                <div className="bench-section-head" style={{ marginBottom: 0 }}>
+              {/* Keyboard Kinematics Ledger */}
+              <div data-testid="detail-keyboard-kinematics" className="bench-ledger-box">
+                <div className="bench-ledger-header">
                   <strong>Keyboard Timing Kinematics (31 features)</strong>
                   <span className="bench-pill">
                     score:{' '}
@@ -843,7 +954,7 @@ export function AdminDashboardPage({
                   const entries = Object.entries(kk);
                   if (entries.length === 0) {
                     return (
-                      <div className="bench-section-caption">
+                      <div className="bench-section-caption" style={{ padding: '12px 14px' }}>
                         No keystroke timing recorded in this session (mouse-only or empty payload).
                       </div>
                     );
@@ -851,47 +962,47 @@ export function AdminDashboardPage({
                   const fmt = (key: string, unit = ''): string =>
                     kk[key] !== undefined ? `${Number(kk[key]).toFixed(3)}${unit}` : '-';
                   const highlights = [
-                    { label: 'Key Count (n_keys)', value: fmt('n_keys') },
-                    { label: 'Typing Speed', value: fmt('typing_speed_cps', ' keys/s') },
-                    { label: 'Key Hold Dwell Mean', value: fmt('dwell_mean', ' ms') },
-                    { label: 'Key Hold Dwell Std', value: fmt('dwell_std', ' ms') },
-                    { label: 'Flight Time Mean', value: fmt('flight_mean', ' ms') },
-                    { label: 'Flight Time Std', value: fmt('flight_std', ' ms') },
-                    { label: 'Rollover Ratio', value: fmt('rollover_ratio') },
-                    { label: 'Constant-Interval Ratio', value: fmt('identical_interval_fraction') },
-                    { label: 'Burst Count', value: fmt('burst_count') },
-                    { label: 'Pause Count (>500ms)', value: fmt('pause_count') },
-                    { label: 'Backspace Ratio', value: fmt('backspace_ratio') },
-                    { label: 'Paste Events', value: fmt('paste_events') },
+                    { label: 'Key Count', value: fmt('n_keys') },
+                    { label: 'Speed', value: fmt('typing_speed_cps', ' keys/s') },
+                    { label: 'Dwell Mean', value: fmt('dwell_mean', ' ms') },
+                    { label: 'Dwell Std', value: fmt('dwell_std', ' ms') },
+                    { label: 'Flight Mean', value: fmt('flight_mean', ' ms') },
+                    { label: 'Flight Std', value: fmt('flight_std', ' ms') },
+                    { label: 'Rollover', value: fmt('rollover_ratio') },
+                    { label: 'Paste Count', value: fmt('paste_events') },
                   ];
                   return (
                     <>
-                      <div className="bench-highlight-grid">
+                      <div className="bench-kv-grid">
                         {highlights.map((h) => (
-                          <div key={h.label} className="bench-stat-cell">
-                            <div className="bench-kpi-label">{h.label}</div>
-                            <div className="bench-stat-cell-val">{h.value}</div>
+                          <div key={h.label} className="bench-kv-row">
+                            <span className="bench-kv-key">{h.label}</span>
+                            <span className="bench-kv-val">{h.value}</span>
                           </div>
                         ))}
                       </div>
-                      <div className="bench-raw-scroll">
-                        {entries.map(([k, v]) => (
-                          <div key={k} className="bench-raw-row">
-                            <span>{k}</span>
-                            <strong>{Number(v).toFixed(4)}</strong>
-                          </div>
-                        ))}
-                      </div>
+                      <details className="bench-raw-details">
+                        <summary>All {entries.length} derived keystroke timing values</summary>
+                        <div className="bench-raw-scroll">
+                          {entries.map(([k, v]) => (
+                            <div key={k} className="bench-raw-row">
+                              <span>{k}</span>
+                              <strong>{Number(v).toFixed(4)}</strong>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
                     </>
                   );
                 })()}
               </div>
             </div>
 
-            {/* 13-Rule Deterministic Checklist */}
             {selectedDetail.rules_checklist && selectedDetail.rules_checklist.length > 0 && (
-              <div data-testid="detail-rules-checklist" className="bench-subpanel">
-                <strong>13 Deterministic Browser-Environment Rules (R01 to R13)</strong>
+              <div data-testid="detail-rules-checklist" className="bench-ledger-box">
+                <div className="bench-ledger-header">
+                  <strong>13 Deterministic Browser-Environment Rules (R01 to R13)</strong>
+                </div>
                 <div className="bench-rules-grid">
                   {selectedDetail.rules_checklist.map((r) => (
                     <div key={r.id} className="bench-rule-cell" data-fired={r.fired}>
@@ -913,104 +1024,7 @@ export function AdminDashboardPage({
         )}
       </section>
 
-      {/* 4. BOT SIMULATOR RESULTS PER TIER */}
-      <section
-        aria-labelledby="view-sim-results-heading"
-        data-testid="dashboard-sim-results"
-        className="bench-panel"
-        style={{
-          display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
-        }}
-      >
-        <div className="bench-section-head">
-          <div>
-            <h3 id="view-sim-results-heading" className="bench-section-title">
-              4. Bot Simulator Results per Tier (<code>sim_runs.jsonl</code>)
-            </h3>
-            <p className="bench-section-caption">
-              {simResults.disclaimer} Total recorded sessions:{' '}
-              <strong>{simResults.total_runs}</strong>.
-            </p>
-          </div>
-        </div>
-
-        {passiveSimTiers.length > 0 && (
-          <ResponsiveContainer height={224}>
-            <BarChart
-              data={passiveSimTiers as unknown as ReadonlyArray<Record<string, unknown>>}
-              ariaLabel="Simulator outcomes by bot tier in passive mode"
-              testId="sim-results-chart-svg"
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="tier" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar
-                dataKey="allowed"
-                name="Allowed"
-                stackId="sim"
-                fill="var(--status-allow-chart)"
-              />
-              <Bar
-                dataKey="challenged"
-                name="Challenged"
-                stackId="sim"
-                fill="var(--status-challenge-chart)"
-              />
-              <Bar dataKey="denied" name="Denied" stackId="sim" fill="var(--status-deny-chart)" />
-              <Bar
-                dataKey="blocked_at_api"
-                name="Blocked at API (401)"
-                stackId="sim"
-                fill="var(--status-blocked-chart)"
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        )}
-
-        <div className="bench-table-scroll" style={{ marginTop: '16px' }}>
-          <table data-testid="sim-results-table" className="bench-table">
-            <thead>
-              <tr>
-                <th scope="col">Mode</th>
-                <th scope="col">Tier</th>
-                <th scope="col">Total</th>
-                <th scope="col">Allowed</th>
-                <th scope="col">Challenged</th>
-                <th scope="col">Denied</th>
-                <th scope="col">Blocked at API</th>
-                <th scope="col">Caught Rate</th>
-                <th scope="col">Mean Latency</th>
-              </tr>
-            </thead>
-            <tbody>
-              {simResults.tiers.length === 0 ? (
-                <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '16px 10px' }}>
-                    No simulator runs recorded yet in results/system/sim_runs.jsonl.
-                  </td>
-                </tr>
-              ) : (
-                simResults.tiers.map((row) => (
-                  <tr key={`${row.protection_mode}-${row.tier}`}>
-                    <td className="bench-mono">{row.protection_mode}</td>
-                    <td className="bench-mono">{row.tier}</td>
-                    <td className="bench-mono">{row.total}</td>
-                    <td className="bench-mono">{row.allowed}</td>
-                    <td className="bench-mono">{row.challenged}</td>
-                    <td className="bench-mono">{row.denied}</td>
-                    <td className="bench-mono">{row.blocked_at_api}</td>
-                    <td className="bench-mono">{(row.caught_rate * 100).toFixed(1)}%</td>
-                    <td className="bench-mono">{row.mean_latency_ms.toFixed(2)} ms</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* 5. FEEDBACK QUEUE & 6. PRIVACY PANEL */}
+      {/* ROW 4: COMPACT GOVERNANCE PAIR (FEEDBACK QUEUE + PRIVACY ENFORCEMENT) */}
       <div
         className="bench-two-col"
         style={{
@@ -1023,20 +1037,22 @@ export function AdminDashboardPage({
           className="bench-panel"
         >
           <div className="bench-section-head">
-            <h3 id="view-feedback-heading" className="bench-section-title">
-              5. Analyst Feedback Queue
-            </h3>
+            <div>
+              <h3 id="view-feedback-heading" className="bench-section-title">
+                Analyst Feedback Queue
+              </h3>
+              <p className="bench-section-caption">
+                {feedbackData.note} (<code>{feedbackData.training_policy}</code>)
+              </p>
+            </div>
             <span className="bench-pill">
               FP: {feedbackData.fp_count} | FN: {feedbackData.fn_count}
             </span>
           </div>
-          <p className="bench-section-caption" style={{ marginBottom: '14px' }}>
-            {feedbackData.note} (<code>{feedbackData.training_policy}</code>)
-          </p>
 
           {feedbackData.items.length === 0 ? (
             <div className="bench-section-caption">
-              No assessments currently marked as FP or FN. Select a session above to flag it.
+              No assessments currently flagged as FP or FN. Select a session above to label it.
             </div>
           ) : (
             <ul data-testid="feedback-queue-list" className="bench-feedback-list">
@@ -1067,7 +1083,7 @@ export function AdminDashboardPage({
         >
           <div className="bench-section-head">
             <h3 id="view-privacy-heading" className="bench-section-title">
-              6. Privacy &amp; Retention Enforcement
+              Privacy &amp; Retention Enforcement
             </h3>
             <button
               type="button"
@@ -1079,21 +1095,21 @@ export function AdminDashboardPage({
             </button>
           </div>
 
-          <div className="bench-subscore-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            <div className="bench-stat-cell">
+          <div className="bench-privacy-strip">
+            <div className="bench-privacy-cell">
               <div className="bench-kpi-label">Feature Storage</div>
               <div className="bench-stat-cell-val" data-testid="privacy-feature-ttl">
                 {privacyData.retention_settings.store_features_in_db ? 'Enabled' : 'Disabled'} (TTL:{' '}
                 {privacyData.retention_settings.feature_ttl_days}d)
               </div>
             </div>
-            <div className="bench-stat-cell">
+            <div className="bench-privacy-cell">
               <div className="bench-kpi-label">Assessment Retention</div>
               <div className="bench-stat-cell-val">
                 TTL: {privacyData.retention_settings.assessment_ttl_days}d
               </div>
             </div>
-            <div className="bench-stat-cell">
+            <div className="bench-privacy-cell">
               <div className="bench-kpi-label">Record Counts</div>
               <div className="bench-mono" data-testid="privacy-record-counts">
                 Assessments: {privacyData.record_counts.total_assessments} (features:{' '}
@@ -1101,7 +1117,7 @@ export function AdminDashboardPage({
                 {privacyData.record_counts.total_challenges}
               </div>
             </div>
-            <div className="bench-stat-cell">
+            <div className="bench-privacy-cell">
               <div className="bench-kpi-label">Last Purge</div>
               <div className="bench-mono" data-testid="privacy-last-purge">
                 {privacyData.last_purge.last_purge_at
@@ -1111,7 +1127,7 @@ export function AdminDashboardPage({
             </div>
           </div>
 
-          <ul className="bench-section-caption" style={{ margin: '12px 0 0', paddingLeft: '18px' }}>
+          <ul className="bench-section-caption" style={{ margin: 0, paddingLeft: '16px' }}>
             {privacyData.guarantees.map((g) => (
               <li key={g}>{g}</li>
             ))}
@@ -1119,48 +1135,43 @@ export function AdminDashboardPage({
         </section>
       </div>
 
-      {/* 7. PLUG-AND-PLAY WEBSITE INTEGRATION REFERENCE */}
+      {/* ROW 5: 3-STEP SDK INTEGRATION REFERENCE */}
       <section
         aria-labelledby="view-integration-heading"
         data-testid="dashboard-integration-guide"
         className="bench-panel"
         style={{
-          display: activeAdminTab === 'all' || activeAdminTab === 'integration' ? 'block' : 'none',
+          display: activeAdminTab === 'all' || activeAdminTab === 'integration' ? 'flex' : 'none',
         }}
       >
-        <h3 id="view-integration-heading" className="bench-section-title">
-          7. SDK Integration Reference (Any Web Application in 3 Steps)
-        </h3>
-        <p className="bench-section-caption" style={{ marginBottom: '14px' }}>
-          Passive BotGuard is decoupled from the demonstration portal. Protect any login, enrolment,
-          or directory form in three steps and inspect assessments in this bench. Full
-          documentation: <code>docs/integration_guide.md</code>.
-        </p>
+        <div>
+          <h3 id="view-integration-heading" className="bench-section-title">
+            SDK Integration Reference (3-Step Drop-In Protection)
+          </h3>
+          <p className="bench-section-caption">
+            Protect any login, enrolment, or directory form with <code>@botguard/sdk</code> and
+            verify tokens server-side. Full guide: <code>docs/integration_guide.md</code>.
+          </p>
+        </div>
 
         <div className="bench-two-col">
-          <div className="bench-subpanel">
-            <strong>Steps 1 &amp; 2: Frontend Browser SDK</strong>
+          <div className="bench-ledger-box" style={{ padding: '12px 14px' }}>
+            <strong>Steps 1 &amp; 2: Browser Telemetry &amp; Token Request</strong>
             <pre className="bench-code-pre">{`import { BotGuard } from '@botguard/sdk';
 
-// 1. Start passive collection on page load
 BotGuard.start({ endpoint: 'http://127.0.0.1:8000' });
-
-// 2. Assess before submitting any protected form
 const res = await BotGuard.assess('login');
 if (res.decision === 'allow') {
-  // Send res.token in X-Human-Token header
+  // Attach res.token in X-Human-Token header
 }`}</pre>
           </div>
-          <div className="bench-subpanel">
-            <strong>Step 3: Backend Token Verification</strong>
+          <div className="bench-ledger-box" style={{ padding: '12px 14px' }}>
+            <strong>Step 3: Server-Side Token Verification</strong>
             <pre className="bench-code-pre">{`POST http://127.0.0.1:8000/v1/token/verify
 Content-Type: application/json
 
-{
-  "token": "<X-Human-Token from browser>",
-  "expected_action": "login"
-}
-// Returns: { "valid": true, "band": "low" }`}</pre>
+{ "token": "<X-Human-Token>", "expected_action": "login" }
+// -> { "valid": true, "band": "low" }`}</pre>
           </div>
         </div>
       </section>

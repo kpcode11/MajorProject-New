@@ -7,6 +7,7 @@
 import { useBotGuard } from '@botguard/sdk/react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { callPortalEndpoint, type CentreRecord, type PortalApiResult } from '../api.js';
+import { LiveSessionTelemetryAside } from '../components/LiveSessionTelemetryAside.js';
 
 const DEFAULT_DEMO_CENTRES: ReadonlyArray<CentreRecord> = [
   {
@@ -71,6 +72,16 @@ export function CentreSearchPage(): ReactNode {
       : result?.ok
         ? DEFAULT_DEMO_CENTRES
         : [];
+
+  const wirePreview = JSON.stringify(
+    {
+      action: 'centre_search',
+      service_type: serviceType,
+      query_length: query.trim().length,
+    },
+    null,
+    2,
+  );
 
   return (
     <div className="portal-workspace">
@@ -195,31 +206,14 @@ export function CentreSearchPage(): ReactNode {
         )}
       </section>
 
-      <aside className="portal-receipt-aside" aria-label="Directory protection ledger">
-        <h3>Anti-scraping verification</h3>
-        <dl className="portal-receipt-dl">
-          <div>
-            <dt>Protected action</dt>
-            <dd>
-              <code>centre_search</code> (medium-sensitivity policy threshold)
-            </dd>
-          </div>
-          <div>
-            <dt>Scraper defence</dt>
-            <dd>
-              Direct HTTP script floods without a valid single-use nonce and behavioural{' '}
-              <code>X-Human-Token</code> are rejected at the API edge with HTTP 401.
-            </dd>
-          </div>
-          <div>
-            <dt>Query privacy</dt>
-            <dd>
-              Only <code>query_length</code> and selected <code>service_type</code> are transmitted
-              to the mock backend.
-            </dd>
-          </div>
-        </dl>
-      </aside>
+      <LiveSessionTelemetryAside
+        ariaLabel="Directory search live telemetry and privacy inspector"
+        heading="Live kinematic & wire inspector"
+        actionName="centre_search"
+        sensitivityLabel="medium sensitivity"
+        wirePayloadPreview={wirePreview}
+        neverSentSummary="Search strings stay local; direct HTTP scrapers without a valid X-Human-Token are rejected at the API edge (HTTP 401)."
+      />
     </div>
   );
 }

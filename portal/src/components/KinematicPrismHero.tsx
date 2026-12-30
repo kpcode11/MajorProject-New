@@ -1,9 +1,9 @@
 /**
- * Lazy-loaded React Three Fiber "Kinematic Harmonic Prism" for the Resident Portal hero.
+ * Lazy-loaded React Three Fiber "Kinematic Geodesic Gimbal" for the Resident Portal hero.
  *
- * Visualises passive motion verification as an abstract 3-axis architectural gimbal prism
- * whose rings align gently in response to passive window pointer velocity and scroll progress.
- * Strictly `pointer-events: none` so SDK mouse/scroll collectors are never intercepted.
+ * Renders a finely lit 3-axis machined gimbal assembly with orbital kinematic nodes and a
+ * faceted icosahedral core that smoothly aligns with passive window pointer velocity and scroll.
+ * Strictly `pointer-events: none` so SDK collectors are never intercepted.
  */
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useRef, type ReactNode } from 'react';
@@ -20,85 +20,103 @@ interface MotionState {
   velocityEnergy: number;
 }
 
-function HarmonicGimbalAssembly({
+function GeodesicGimbalScene({
   isDark,
   motionRef,
 }: {
   isDark: boolean;
   motionRef: { current: MotionState };
 }): ReactNode {
-  const rootGroup = useRef<Group>(null);
-  const outerRing = useRef<Mesh>(null);
-  const midRing = useRef<Mesh>(null);
-  const innerRing = useRef<Mesh>(null);
-  const coreMesh = useRef<Mesh>(null);
+  const assemblyRef = useRef<Group>(null);
+  const outerRingRef = useRef<Group>(null);
+  const midRingRef = useRef<Group>(null);
+  const innerRingRef = useRef<Group>(null);
+  const coreRef = useRef<Mesh>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const m = motionRef.current;
 
-    m.velocityEnergy = Math.max(0, m.velocityEnergy - dt * 0.9);
+    m.velocityEnergy = Math.max(0, m.velocityEnergy - dt * 0.85);
 
-    if (rootGroup.current) {
-      const desiredPitch = m.targetY * 0.34 + m.scrollProgress * 0.28;
-      const desiredYaw = m.targetX * 0.42 + t * 0.14;
-      rootGroup.current.rotation.x += (desiredPitch - rootGroup.current.rotation.x) * (dt * 3.8);
-      rootGroup.current.rotation.y += (desiredYaw - rootGroup.current.rotation.y) * (dt * 3.8);
+    if (assemblyRef.current) {
+      const pitch = m.targetY * 0.38 + m.scrollProgress * 0.35;
+      const yaw = m.targetX * 0.48 + t * 0.16;
+      assemblyRef.current.rotation.x += (pitch - assemblyRef.current.rotation.x) * (dt * 4.2);
+      assemblyRef.current.rotation.y += (yaw - assemblyRef.current.rotation.y) * (dt * 4.2);
     }
 
-    const cadence = 0.22 + m.velocityEnergy * 0.65;
-    if (outerRing.current) {
-      outerRing.current.rotation.z += dt * cadence * 0.45;
+    const speed = 0.24 + m.velocityEnergy * 0.9;
+    if (outerRingRef.current) {
+      outerRingRef.current.rotation.z += dt * speed * 0.48;
     }
-    if (midRing.current) {
-      midRing.current.rotation.x += dt * cadence * 0.72;
-      midRing.current.rotation.y -= dt * 0.18;
+    if (midRingRef.current) {
+      midRingRef.current.rotation.x += dt * speed * 0.75;
+      midRingRef.current.rotation.y -= dt * 0.2;
     }
-    if (innerRing.current) {
-      innerRing.current.rotation.y += dt * cadence * 0.95;
-      innerRing.current.rotation.z -= dt * 0.24;
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.y += dt * speed * 1.05;
+      innerRingRef.current.rotation.z -= dt * 0.28;
     }
-    if (coreMesh.current) {
-      coreMesh.current.rotation.y -= dt * 0.35;
-      coreMesh.current.rotation.x = Math.sin(t * 0.8) * 0.18;
+    if (coreRef.current) {
+      coreRef.current.rotation.y -= dt * 0.4;
+      coreRef.current.rotation.x = Math.sin(t * 0.9) * 0.22;
     }
   });
 
-  const primarySpruce = isDark ? '#34b38a' : '#0f4c3a';
-  const mineralSlate = isDark ? '#7c8f88' : '#56635e';
-  const innerMineral = isDark ? '#a8d5c5' : '#236c55';
-  const coreTone = isDark ? '#27473c' : '#dce8e3';
+  const jadeAccent = isDark ? '#34d399' : '#0a5440';
+  const brightJade = isDark ? '#6ee7b7' : '#10986c';
+  const machinedSlate = isDark ? '#64748b' : '#475569';
+  const coreFill = isDark ? '#14332a' : '#d9efe7';
 
   return (
-    <group ref={rootGroup}>
-      {/* Outer machined gimbal ring */}
-      <mesh ref={outerRing} rotation={[0.35, 0.2, 0]}>
-        <torusGeometry args={[1.38, 0.032, 20, 96]} />
-        <meshStandardMaterial color={mineralSlate} metalness={0.45} roughness={0.38} />
-      </mesh>
-
-      {/* Middle kinematic cadence ring */}
-      <mesh ref={midRing} rotation={[1.05, -0.35, 0.2]}>
-        <torusGeometry args={[1.04, 0.038, 20, 88]} />
-        <meshStandardMaterial color={primarySpruce} metalness={0.35} roughness={0.32} />
-      </mesh>
-
-      {/* Inner harmonic verification ring */}
-      <mesh ref={innerRing} rotation={[-0.6, 0.7, -0.2]}>
-        <torusGeometry args={[0.72, 0.028, 16, 72]} />
-        <meshStandardMaterial color={innerMineral} metalness={0.3} roughness={0.36} />
-      </mesh>
-
-      {/* Central faceted architectural prism + subtle meridian wireframe */}
-      <group>
-        <mesh ref={coreMesh}>
-          <octahedronGeometry args={[0.38, 0]} />
-          <meshStandardMaterial color={coreTone} metalness={0.2} roughness={0.28} flatShading />
+    <group ref={assemblyRef}>
+      {/* Outer calibrated meridian ring + 2 opposite orbital markers */}
+      <group ref={outerRingRef} rotation={[0.32, 0.22, 0]}>
+        <mesh>
+          <torusGeometry args={[1.42, 0.024, 20, 112]} />
+          <meshStandardMaterial color={machinedSlate} metalness={0.55} roughness={0.32} />
         </mesh>
-        <mesh scale={1.03}>
-          <octahedronGeometry args={[0.38, 0]} />
-          <meshBasicMaterial color={primarySpruce} wireframe transparent opacity={0.42} />
+        <mesh position={[1.42, 0, 0]}>
+          <sphereGeometry args={[0.065, 16, 16]} />
+          <meshStandardMaterial color={brightJade} roughness={0.25} metalness={0.3} />
+        </mesh>
+        <mesh position={[-1.42, 0, 0]}>
+          <sphereGeometry args={[0.05, 16, 16]} />
+          <meshStandardMaterial color={machinedSlate} roughness={0.3} metalness={0.4} />
+        </mesh>
+      </group>
+
+      {/* Middle primary kinematic ring + orbital node */}
+      <group ref={midRingRef} rotation={[1.08, -0.38, 0.18]}>
+        <mesh>
+          <torusGeometry args={[1.08, 0.034, 20, 96]} />
+          <meshStandardMaterial color={jadeAccent} metalness={0.4} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 1.08, 0]}>
+          <sphereGeometry args={[0.06, 16, 16]} />
+          <meshStandardMaterial color={brightJade} roughness={0.2} metalness={0.25} />
+        </mesh>
+      </group>
+
+      {/* Inner high-cadence harmonic ring */}
+      <group ref={innerRingRef} rotation={[-0.64, 0.72, -0.22]}>
+        <mesh>
+          <torusGeometry args={[0.74, 0.024, 18, 84]} />
+          <meshStandardMaterial color={brightJade} metalness={0.35} roughness={0.3} />
+        </mesh>
+      </group>
+
+      {/* Central faceted icosahedral prism + precision geodesic cage */}
+      <group>
+        <mesh ref={coreRef}>
+          <icosahedronGeometry args={[0.42, 0]} />
+          <meshStandardMaterial color={coreFill} metalness={0.22} roughness={0.26} flatShading />
+        </mesh>
+        <mesh scale={1.06}>
+          <icosahedronGeometry args={[0.42, 1]} />
+          <meshBasicMaterial color={jadeAccent} wireframe transparent opacity={0.32} />
         </mesh>
       </group>
     </group>
@@ -127,7 +145,7 @@ export default function KinematicPrismHero({ isDark }: KinematicPrismHeroProps):
         const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
         motionRef.current.velocityEnergy = Math.min(
           1,
-          motionRef.current.velocityEnergy + dist * 0.004,
+          motionRef.current.velocityEnergy + dist * 0.0045,
         );
       }
       lastX = e.clientX;
@@ -153,18 +171,18 @@ export default function KinematicPrismHero({ isDark }: KinematicPrismHeroProps):
   return (
     <Canvas
       dpr={[1, 1.75]}
-      camera={{ position: [0, 0, 4.1], fov: 38 }}
+      camera={{ position: [0, 0, 4.15], fov: 37 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
       style={{ pointerEvents: 'none' }}
     >
-      <ambientLight intensity={isDark ? 0.75 : 1.05} />
-      <directionalLight position={[4, 5, 4]} intensity={isDark ? 1.6 : 1.4} />
+      <ambientLight intensity={isDark ? 0.85 : 1.15} />
+      <directionalLight position={[4, 5, 4]} intensity={isDark ? 1.75 : 1.45} />
       <directionalLight
-        position={[-3, -2, 2]}
-        intensity={0.65}
-        color={isDark ? '#4bc69e' : '#b7d8cb'}
+        position={[-3.5, -2.5, 2]}
+        intensity={0.75}
+        color={isDark ? '#34d399' : '#9ad8be'}
       />
-      <HarmonicGimbalAssembly isDark={isDark} motionRef={motionRef} />
+      <GeodesicGimbalScene isDark={isDark} motionRef={motionRef} />
     </Canvas>
   );
 }
