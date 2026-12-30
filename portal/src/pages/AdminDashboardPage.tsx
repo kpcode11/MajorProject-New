@@ -1,18 +1,28 @@
 /**
  * Operational Security Console (`AdminDashboardPage.tsx` — Phase 9 `P9-02`).
  *
- * Structured after WorkOS Radar, Linear Analytics, and Datadog Observability:
- *  - Compact single-plane command toolbar with recessed segmented view switcher.
- *  - Row 1: Unified 4-cell flush hairline KPI ribbon with proportional stacked decision meter
- *    and latency P95 SLO gauge.
- *  - Row 2: Side-by-side analytical chart pair (`Risk Score Distribution` with shaded policy
- *    threshold zones + `Simulator Tier Outcomes` with inline caught-rate meters).
- *  - Row 3: Master-detail Session Workbench (`Assessments Stream` + `Session Inspector`)
- *    followed by a clean 2-column engineering key-value Kinematics Ledger (zero nested-card bloat).
- *  - Row 4: Compact Governance pair (`Analyst Feedback Queue` + `Privacy & Retention`) and
- *    3-step SDK Integration strip.
+ * Combines live operational telemetry with four rich interactive layers:
+ *  1. Scroll & Page Motion: Sticky scrubbed telemetry depth bar + progressive GSAP
+ *     `ScrollTrigger.batch` deck choreography + scroll-triggered SVG chart bar growth.
+ *  2. UI & Gesture Physics: Cursor-tracked radial spotlight surfaces (`--spot-x` / `--spot-y`),
+ *     magnetic button physics (`gsap.quickTo` elastic settle), and a 1:1 pointer-capture
+ *     draggable Policy Threshold What-If Simulator.
+ *  3. Real-Time 3D & Custom GLSL Shaders: 1,080-particle GPU Behavioural Fusion Manifold with
+ *     cursor-repulsion vertex shader and live sliding GLSL Fresnel decision hyperplanes.
+ *  4. Interactive Vectors: Multi-modality Signal Pipeline DAG with travelling vector pulses
+ *     and a morphing 6-axis polar Biomechanical Signature Radar.
  */
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import {
   DEFAULT_ADMIN_API_KEY,
   fetchAdminAssessmentDetail,
@@ -32,6 +42,8 @@ import {
   type AdminSimResultsData,
   type AssessmentDetailData,
 } from '../adminApi.js';
+import { InteractiveVectorDeck } from '../dashboard/InteractiveVectorDeck.js';
+import { PolicySimulatorDeck } from '../dashboard/PolicySimulatorDeck.js';
 import {
   Bar,
   BarChart,
@@ -43,6 +55,9 @@ import {
   XAxis,
   YAxis,
 } from '../dashboard/RechartsCompat.js';
+import { ThreatManifoldStage } from '../dashboard/ThreatManifoldStage.js';
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export interface AdminDashboardPageProps {
   initialApiKey?: string;
@@ -106,6 +121,13 @@ export function AdminDashboardPage({
   initialApiKey = DEFAULT_ADMIN_API_KEY,
   fetchImpl = globalThis.fetch,
 }: AdminDashboardPageProps = {}): ReactNode {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollFillRef = useRef<HTMLDivElement>(null);
+  const scrollPctTextRef = useRef<HTMLSpanElement>(null);
+  const cursorHudRef = useRef<HTMLSpanElement>(null);
+  const refreshBtnRef = useRef<HTMLButtonElement>(null);
+  const purgeBtnRef = useRef<HTMLButtonElement>(null);
+
   const [apiKey, setApiKey] = useState<string>(initialApiKey);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -114,6 +136,8 @@ export function AdminDashboardPage({
   const [overview, setOverview] = useState<AdminOverviewData>(FALLBACK_OVERVIEW);
   const [scores, setScores] = useState<AdminScoresData>(FALLBACK_SCORES);
   const [selectedSensitivity, setSelectedSensitivity] = useState<'high' | 'medium' | 'low'>('high');
+  const [whatIfCutoffs, setWhatIfCutoffs] = useState<{ allow: number; deny: number } | null>(null);
+
   const [activeAdminTab, setActiveAdminTab] = useState<
     'all' | 'kinematics' | 'analytics' | 'integration'
   >('all');
@@ -213,6 +237,11 @@ export function AdminDashboardPage({
     void loadAll();
   }, [loadAll]);
 
+  // Reset What-If sandbox whenever the canonical policy dropdown switches
+  useEffect(() => {
+    setWhatIfCutoffs(null);
+  }, [selectedSensitivity]);
+
   const handleSelectAssessment = async (id: string): Promise<void> => {
     try {
       const detail = await fetchAdminAssessmentDetail(id, apiKey, fetchImpl);
@@ -251,10 +280,167 @@ export function AdminDashboardPage({
     }
   };
 
+  // GSAP ScrollTrigger Choreography + Magnetic Button Physics
+  useGSAP(
+    () => {
+      const scopeEl = rootRef.current;
+      if (typeof window === 'undefined' || !window.matchMedia || !scopeEl) return;
+
+      // Skip GSAP DOM/SVG transforms in non-WebGL headless unit test runners (e.g. happy-dom)
+      let supportsSvgConsolidate: boolean;
+      try {
+        const testG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        supportsSvgConsolidate = typeof testG.transform?.baseVal?.consolidate === 'function';
+      } catch {
+        supportsSvgConsolidate = false;
+      }
+      if (!supportsSvgConsolidate) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        if (window.innerHeight <= 0) return;
+
+        // 1. Scrubbed Scroll Depth Bar across the entire dashboard height
+        if (scrollFillRef.current) {
+          gsap.fromTo(
+            scrollFillRef.current,
+            { scaleX: 0.04 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: scopeEl,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.2,
+                onUpdate: (self) => {
+                  if (scrollPctTextRef.current) {
+                    const pct = Math.round(self.progress * 100);
+                    scrollPctTextRef.current.textContent = pct <= 2 ? 'top' : `depth ${pct}%`;
+                  }
+                },
+              },
+            },
+          );
+        }
+
+        // 2. Progressive Batch Choreography as each deck scrolls into view
+        const decks = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-scroll-deck]'));
+        if (decks.length > 0) {
+          ScrollTrigger.batch(decks, {
+            start: 'top 96%',
+            once: true,
+            onEnter: (batch) => {
+              gsap.from(batch, {
+                y: 22,
+                scale: 0.992,
+                duration: 0.62,
+                stagger: 0.08,
+                ease: 'power3.out',
+                clearProps: 'transform',
+              });
+            },
+          });
+        }
+
+        // 3. Scroll-Triggered SVG Bar Growth on Risk Histogram & Simulator Tier Charts
+        for (const chartSel of [
+          '[data-testid="scores-histogram-svg"]',
+          '[data-testid="sim-results-chart-svg"]',
+        ]) {
+          const chartEl = scopeEl.querySelector(chartSel);
+          const barCols = chartEl
+            ? Array.from(chartEl.querySelectorAll<SVGGElement>('.bench-svg-bar-col'))
+            : [];
+          if (chartEl && barCols.length > 0) {
+            gsap.from(barCols, {
+              scaleY: 0.06,
+              duration: 0.74,
+              stagger: 0.038,
+              ease: 'back.out(1.22)',
+              scrollTrigger: {
+                trigger: chartEl,
+                start: 'top 99%',
+                once: true,
+              },
+            });
+          }
+        }
+
+        // 4. Magnetic Button Cursor Physics (`gsap.quickTo` + elastic settle) on fine pointers
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          const attachMagnetic = (btn: HTMLButtonElement | null): (() => void) => {
+            if (!btn) return () => undefined;
+            const xTo = gsap.quickTo(btn, 'x', { duration: 0.55, ease: 'elastic.out(1, 0.45)' });
+            const yTo = gsap.quickTo(btn, 'y', { duration: 0.55, ease: 'elastic.out(1, 0.45)' });
+            const onMove = (e: MouseEvent): void => {
+              const r = btn.getBoundingClientRect();
+              const dx = (e.clientX - (r.left + r.width / 2)) * 0.24;
+              const dy = (e.clientY - (r.top + r.height / 2)) * 0.28;
+              xTo(dx);
+              yTo(dy);
+            };
+            const onLeave = (): void => {
+              xTo(0);
+              yTo(0);
+            };
+            btn.addEventListener('mousemove', onMove);
+            btn.addEventListener('mouseleave', onLeave);
+            return () => {
+              btn.removeEventListener('mousemove', onMove);
+              btn.removeEventListener('mouseleave', onLeave);
+            };
+          };
+
+          const cleanRefresh = attachMagnetic(refreshBtnRef.current);
+          const cleanPurge = attachMagnetic(purgeBtnRef.current);
+          return () => {
+            cleanRefresh();
+            cleanPurge();
+          };
+        }
+        return undefined;
+      });
+
+      return () => mm.revert();
+    },
+    { dependencies: [activeAdminTab, passiveSimTiersCount(simResults)] },
+  );
+
+  // Delegated Zero-Reflow Cursor Spotlight & Coordinate Tracker
+  const lastSpotElRef = useRef<HTMLElement | null>(null);
+  const handleRootPointerMove = (e: ReactPointerEvent<HTMLDivElement>): void => {
+    if (cursorHudRef.current) {
+      cursorHudRef.current.textContent = `vec(${Math.round(e.clientX)}, ${Math.round(e.clientY)})`;
+    }
+    const target = e.target instanceof Element ? e.target : null;
+    const card = target?.closest<HTMLElement>('.bench-spotlight-surface') ?? null;
+    if (lastSpotElRef.current && lastSpotElRef.current !== card) {
+      lastSpotElRef.current.style.setProperty('--spot-opacity', '0');
+    }
+    if (card) {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', `${(e.clientX - rect.left).toFixed(0)}px`);
+      card.style.setProperty('--spot-y', `${(e.clientY - rect.top).toFixed(0)}px`);
+      card.style.setProperty('--spot-opacity', '1');
+    }
+    lastSpotElRef.current = card;
+  };
+
+  const handleRootPointerLeave = (): void => {
+    if (lastSpotElRef.current) {
+      lastSpotElRef.current.style.setProperty('--spot-opacity', '0');
+      lastSpotElRef.current = null;
+    }
+  };
+
   const activeThreshold = scores.thresholds[selectedSensitivity] ?? {
     allow_below: 0.15,
     deny_at_or_above: 0.7,
   };
+  const liveAllowCutoff = whatIfCutoffs?.allow ?? activeThreshold.allow_below;
+  const liveDenyCutoff = whatIfCutoffs?.deny ?? activeThreshold.deny_at_or_above;
 
   const passiveSimTiers = simResults.tiers.filter((t) => t.protection_mode === 'passive');
   const allowPct = Math.max(0, Math.min(100, overview.decision_rates.allow * 100));
@@ -263,9 +449,18 @@ export function AdminDashboardPage({
   const p95BudgetPct = Math.min(100, Math.max(4, (overview.latency_ms.p95 / 50) * 100));
 
   return (
-    <div data-testid="page-admin-dashboard" className="admin-dashboard bench-root">
+    <div
+      ref={rootRef}
+      data-testid="page-admin-dashboard"
+      className="admin-dashboard bench-root"
+      onPointerMove={handleRootPointerMove}
+      onPointerLeave={handleRootPointerLeave}
+    >
       {/* Compact Command Toolbar */}
-      <section aria-labelledby="admin-dashboard-heading" className="bench-toolbar">
+      <section
+        aria-labelledby="admin-dashboard-heading"
+        className="bench-toolbar bench-spotlight-surface"
+      >
         <div className="bench-toolbar-row">
           <div className="bench-title-group">
             <h2 id="admin-dashboard-heading" className="bench-title">
@@ -275,6 +470,9 @@ export function AdminDashboardPage({
               mode: {overview.protection_mode}
             </span>
             <span className="bench-pill">window: {overview.window_minutes}m</span>
+            <span ref={cursorHudRef} className="bench-pill" aria-hidden="true">
+              vec(0, 0)
+            </span>
           </div>
 
           <div className="bench-controls-inline">
@@ -290,6 +488,7 @@ export function AdminDashboardPage({
               className="bench-input bench-input-key"
             />
             <button
+              ref={refreshBtnRef}
               type="button"
               data-testid="admin-refresh-btn"
               onClick={() => void loadAll()}
@@ -301,7 +500,6 @@ export function AdminDashboardPage({
         </div>
 
         <div className="bench-toolbar-row">
-          {/* Recessed Segmented View Switcher */}
           <div
             role="group"
             aria-label="Admin console views"
@@ -360,10 +558,20 @@ export function AdminDashboardPage({
         )}
       </section>
 
-      {/* ROW 1: FLUSH 4-CELL KPI TELEMETRY RIBBON */}
+      {/* Sticky Scroll-Scrubbed Telemetry Depth Bar */}
+      <div className="bench-scroll-progress-wrap" aria-hidden="true">
+        <span>TELEMETRY STREAM DEPTH</span>
+        <div className="bench-scroll-track">
+          <div ref={scrollFillRef} className="bench-scroll-fill" />
+        </div>
+        <span ref={scrollPctTextRef}>top</span>
+      </div>
+
+      {/* DECK 1: FLUSH 4-CELL KPI TELEMETRY RIBBON */}
       <section
         aria-labelledby="view-overview-heading"
         data-testid="dashboard-overview"
+        data-scroll-deck="kpi"
         style={{
           display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
         }}
@@ -373,7 +581,7 @@ export function AdminDashboardPage({
         </h3>
 
         <div className="bench-kpi-ribbon">
-          <div className="bench-kpi-cell" data-testid="metric-rpm">
+          <div className="bench-kpi-cell bench-spotlight-surface" data-testid="metric-rpm">
             <div className="bench-kpi-label">Throughput (5m rolling)</div>
             <div>
               <span className="bench-kpi-value">{overview.requests_per_minute.toFixed(1)}</span>
@@ -385,7 +593,7 @@ export function AdminDashboardPage({
             </div>
           </div>
 
-          <div className="bench-kpi-cell" data-testid="metric-decisions">
+          <div className="bench-kpi-cell bench-spotlight-surface" data-testid="metric-decisions">
             <div className="bench-kpi-label">Decision Split (Allow / Challenge / Deny)</div>
             <div className="bench-kpi-split">
               <span className="bench-split-allow">{overview.decisions.allow}A</span>
@@ -403,7 +611,7 @@ export function AdminDashboardPage({
             </div>
           </div>
 
-          <div className="bench-kpi-cell" data-testid="metric-latency">
+          <div className="bench-kpi-cell bench-spotlight-surface" data-testid="metric-latency">
             <div className="bench-kpi-label">Scoring Latency (50 ms P95 SLO)</div>
             <div>
               <span className="bench-kpi-value">{overview.latency_ms.p50.toFixed(2)}</span>
@@ -418,7 +626,7 @@ export function AdminDashboardPage({
             </div>
           </div>
 
-          <div className="bench-kpi-cell" data-testid="metric-models">
+          <div className="bench-kpi-cell bench-spotlight-surface" data-testid="metric-models">
             <div className="bench-kpi-label">Active ONNX Inference Runtime</div>
             <div className="bench-model-table">
               <span className="bench-model-key">mouse</span>
@@ -436,18 +644,30 @@ export function AdminDashboardPage({
         </div>
       </section>
 
-      {/* ROW 2: SIDE-BY-SIDE ANALYTICAL CHARTS PAIR (SCORE HISTOGRAM + SIMULATOR TIERS) */}
+      {/* DECK 2: REAL-TIME 3D GLSL BEHAVIOURAL FUSION MANIFOLD & DECISION HYPERPLANES */}
+      {(activeAdminTab === 'all' || activeAdminTab === 'analytics') && (
+        <ThreatManifoldStage
+          allowCutoff={liveAllowCutoff}
+          denyCutoff={liveDenyCutoff}
+          selectedScore={selectedDetail?.score ?? null}
+          selectedId={selectedDetail?.id ?? null}
+          bins={scores.bins}
+          totalScored={scores.total_scored}
+        />
+      )}
+
+      {/* DECK 3: SIDE-BY-SIDE ANALYTICAL CHARTS PAIR (SCORE HISTOGRAM + SIMULATOR TIERS) */}
       <div
         className="bench-analytics-pair"
+        data-scroll-deck="charts"
         style={{
           display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'grid' : 'none',
         }}
       >
-        {/* Left: Risk Score Distribution Histogram with Shaded Policy Threshold Zones */}
         <section
           aria-labelledby="view-scores-heading"
           data-testid="dashboard-scores"
-          className="bench-panel"
+          className="bench-panel bench-spotlight-surface"
         >
           <div className="bench-section-head">
             <div>
@@ -519,11 +739,10 @@ export function AdminDashboardPage({
           </ResponsiveContainer>
         </section>
 
-        {/* Right: Bot Simulator Outcomes per Tier */}
         <section
           aria-labelledby="view-sim-results-heading"
           data-testid="dashboard-sim-results"
-          className="bench-panel"
+          className="bench-panel bench-spotlight-surface"
         >
           <div className="bench-section-head">
             <div>
@@ -627,11 +846,30 @@ export function AdminDashboardPage({
         </section>
       </div>
 
-      {/* ROW 3: SESSION STREAM & DERIVED KINEMATICS WORKBENCH */}
+      {/* DECK 4: GESTURE-DRIVEN POLICY THRESHOLD WHAT-IF SIMULATOR */}
+      {(activeAdminTab === 'all' || activeAdminTab === 'analytics') && (
+        <PolicySimulatorDeck
+          bins={scores.bins}
+          canonicalAllow={activeThreshold.allow_below}
+          canonicalDeny={activeThreshold.deny_at_or_above}
+          simAllow={liveAllowCutoff}
+          simDeny={liveDenyCutoff}
+          onChangeThresholds={(allow, deny) => setWhatIfCutoffs({ allow, deny })}
+          onResetCanonical={() => setWhatIfCutoffs(null)}
+        />
+      )}
+
+      {/* DECK 5: INTERACTIVE SIGNAL PIPELINE TOPOLOGY & 6-AXIS BIOMECHANICAL VECTOR RADAR */}
+      {(activeAdminTab === 'all' || activeAdminTab === 'kinematics') && (
+        <InteractiveVectorDeck overview={overview} selectedDetail={selectedDetail} />
+      )}
+
+      {/* DECK 6: SESSION STREAM & DERIVED KINEMATICS WORKBENCH */}
       <section
         aria-labelledby="view-session-detail-heading"
         data-testid="dashboard-session-detail"
-        className="bench-panel"
+        data-scroll-deck="sessions"
+        className="bench-panel bench-spotlight-surface"
         style={{
           display: activeAdminTab === 'all' || activeAdminTab === 'kinematics' ? 'flex' : 'none',
         }}
@@ -642,8 +880,9 @@ export function AdminDashboardPage({
               Session Event Stream &amp; Derived Kinematics Inspector
             </h3>
             <p className="bench-section-caption">
-              Select any assessment row (click or <code>Tab</code> + <code>Enter</code>) to inspect
-              fired integrity rules and derived biomechanical features. Raw traces are never stored.
+              Select any assessment row (click or <code>Tab</code> + <code>Enter</code>) to update
+              the 3D Manifold Beacon, 6-Axis Biomechanical Radar, and 13-Rule Checklist. Raw traces
+              are never stored.
             </p>
           </div>
 
@@ -667,7 +906,6 @@ export function AdminDashboardPage({
         </div>
 
         <div className="bench-master-detail">
-          {/* Left: Assessments Stream Table */}
           <div className="bench-table-scroll">
             <table data-testid="assessments-table" className="bench-table">
               <thead>
@@ -727,7 +965,6 @@ export function AdminDashboardPage({
             </table>
           </div>
 
-          {/* Right: Focused Session Verdict & Factor Inspector */}
           <div data-testid="session-inspector-pane" className="bench-inspector">
             {selectedDetail ? (
               <>
@@ -751,7 +988,6 @@ export function AdminDashboardPage({
                   <code>{selectedDetail.latency_ms?.toFixed(2) ?? '0.00'} ms</code>
                 </div>
 
-                {/* Flush 4-cell Modality Sub-Score Strip */}
                 <div data-testid="detail-sub-scores" className="bench-subscore-strip">
                   {[
                     { label: 'Fused Score', val: selectedDetail.score },
@@ -854,11 +1090,9 @@ export function AdminDashboardPage({
           </div>
         </div>
 
-        {/* Clean Two-Column Engineering Key-Value Kinematics Ledger */}
         {selectedDetail && (
           <div data-testid="kinematics-deep-inspector" className="bench-kinematics-wrap">
             <div className="bench-two-col">
-              {/* Mouse Kinematics Ledger */}
               <div data-testid="detail-mouse-kinematics" className="bench-ledger-box">
                 <div className="bench-ledger-header">
                   <strong>Mouse Trajectory Kinematics (120 features)</strong>
@@ -928,7 +1162,6 @@ export function AdminDashboardPage({
                 })()}
               </div>
 
-              {/* Keyboard Kinematics Ledger */}
               <div data-testid="detail-keyboard-kinematics" className="bench-ledger-box">
                 <div className="bench-ledger-header">
                   <strong>Keyboard Timing Kinematics (31 features)</strong>
@@ -1024,9 +1257,10 @@ export function AdminDashboardPage({
         )}
       </section>
 
-      {/* ROW 4: COMPACT GOVERNANCE PAIR (FEEDBACK QUEUE + PRIVACY ENFORCEMENT) */}
+      {/* DECK 7: COMPACT GOVERNANCE PAIR (FEEDBACK QUEUE + PRIVACY ENFORCEMENT) */}
       <div
         className="bench-two-col"
+        data-scroll-deck="governance"
         style={{
           display: activeAdminTab === 'integration' ? 'none' : 'grid',
         }}
@@ -1034,7 +1268,7 @@ export function AdminDashboardPage({
         <section
           aria-labelledby="view-feedback-heading"
           data-testid="dashboard-feedback"
-          className="bench-panel"
+          className="bench-panel bench-spotlight-surface"
         >
           <div className="bench-section-head">
             <div>
@@ -1079,13 +1313,14 @@ export function AdminDashboardPage({
         <section
           aria-labelledby="view-privacy-heading"
           data-testid="dashboard-privacy"
-          className="bench-panel"
+          className="bench-panel bench-spotlight-surface"
         >
           <div className="bench-section-head">
             <h3 id="view-privacy-heading" className="bench-section-title">
               Privacy &amp; Retention Enforcement
             </h3>
             <button
+              ref={purgeBtnRef}
               type="button"
               data-testid="run-purge-btn"
               onClick={() => void handlePurgeNow()}
@@ -1135,11 +1370,12 @@ export function AdminDashboardPage({
         </section>
       </div>
 
-      {/* ROW 5: 3-STEP SDK INTEGRATION REFERENCE */}
+      {/* DECK 8: 3-STEP SDK INTEGRATION REFERENCE */}
       <section
         aria-labelledby="view-integration-heading"
         data-testid="dashboard-integration-guide"
-        className="bench-panel"
+        data-scroll-deck="integration"
+        className="bench-panel bench-spotlight-surface"
         style={{
           display: activeAdminTab === 'all' || activeAdminTab === 'integration' ? 'flex' : 'none',
         }}
@@ -1177,4 +1413,8 @@ Content-Type: application/json
       </section>
     </div>
   );
+}
+
+function passiveSimTiersCount(simResults: AdminSimResultsData): number {
+  return simResults.tiers.filter((t) => t.protection_mode === 'passive').length;
 }

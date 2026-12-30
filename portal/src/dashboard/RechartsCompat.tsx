@@ -372,22 +372,56 @@ export function BarChart({
                 rx={1}
               />
 
-              {bars.map((bar, bIdx) => {
-                const rawVal = Math.max(0, Number(row[bar.dataKey] ?? 0));
-                if (rawVal <= 0) return null;
-                const h = Math.max(3, (rawVal / yMax) * plotH);
-                const gradFill = `url(#${chartUid}-bar-${bIdx})`;
-                const capStroke = bar.fill ?? 'var(--status-allow-chart)';
+              <g
+                className="bench-svg-bar-col"
+                style={{
+                  transformOrigin: `${cx}px ${padTop + plotH}px`,
+                }}
+              >
+                {bars.map((bar, bIdx) => {
+                  const rawVal = Math.max(0, Number(row[bar.dataKey] ?? 0));
+                  if (rawVal <= 0) return null;
+                  const h = Math.max(3, (rawVal / yMax) * plotH);
+                  const gradFill = `url(#${chartUid}-bar-${bIdx})`;
+                  const capStroke = bar.fill ?? 'var(--status-allow-chart)';
 
-                if (bar.stackId) {
-                  const y = padTop + plotH - stackedHeight - h;
-                  stackedHeight += h;
+                  if (bar.stackId) {
+                    const y = padTop + plotH - stackedHeight - h;
+                    stackedHeight += h;
+                    return (
+                      <g key={bar.dataKey}>
+                        <rect
+                          x={xStart}
+                          y={y}
+                          width={barW}
+                          height={Math.max(0, h)}
+                          fill={gradFill}
+                          rx={2.5}
+                        >
+                          <title>{`${labelStr} | ${bar.name ?? bar.dataKey}: ${rawVal}`}</title>
+                        </rect>
+                        <line
+                          x1={xStart + 1}
+                          y1={y + 0.75}
+                          x2={xStart + barW - 1}
+                          y2={y + 0.75}
+                          stroke={capStroke}
+                          strokeWidth={1.5}
+                        />
+                      </g>
+                    );
+                  }
+
+                  const singleW = barW / Math.max(1, bars.length);
+                  const y = padTop + plotH - h;
+                  const bx = xStart + bIdx * singleW;
+                  const bw = Math.max(4, singleW - 2);
                   return (
                     <g key={bar.dataKey}>
                       <rect
-                        x={xStart}
+                        x={bx}
                         y={y}
-                        width={barW}
+                        width={bw}
                         height={Math.max(0, h)}
                         fill={gradFill}
                         rx={2.5}
@@ -395,37 +429,17 @@ export function BarChart({
                         <title>{`${labelStr} | ${bar.name ?? bar.dataKey}: ${rawVal}`}</title>
                       </rect>
                       <line
-                        x1={xStart + 1}
+                        x1={bx + 1}
                         y1={y + 0.75}
-                        x2={xStart + barW - 1}
+                        x2={bx + bw - 1}
                         y2={y + 0.75}
                         stroke={capStroke}
                         strokeWidth={1.5}
                       />
                     </g>
                   );
-                }
-
-                const singleW = barW / Math.max(1, bars.length);
-                const y = padTop + plotH - h;
-                const bx = xStart + bIdx * singleW;
-                const bw = Math.max(4, singleW - 2);
-                return (
-                  <g key={bar.dataKey}>
-                    <rect x={bx} y={y} width={bw} height={Math.max(0, h)} fill={gradFill} rx={2.5}>
-                      <title>{`${labelStr} | ${bar.name ?? bar.dataKey}: ${rawVal}`}</title>
-                    </rect>
-                    <line
-                      x1={bx + 1}
-                      y1={y + 0.75}
-                      x2={bx + bw - 1}
-                      y2={y + 0.75}
-                      stroke={capStroke}
-                      strokeWidth={1.5}
-                    />
-                  </g>
-                );
-              })}
+                })}
+              </g>
 
               <text
                 x={cx}

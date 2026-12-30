@@ -2272,13 +2272,297 @@ textarea:focus-visible,
 }
 
 /* ==========================================================================
+   Scroll Motion, Cursor Spotlight, 3D Shader Manifold & Interactive Vectors
+   ========================================================================== */
+
+/* Scroll-Linked Top Telemetry Progress Bar */
+.bench-scroll-progress-wrap {
+  position: sticky;
+  top: 103px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-subtle);
+  font-family: var(--p-font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.bench-scroll-track {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--bg-well);
+  overflow: hidden;
+}
+
+.bench-scroll-fill {
+  height: 100%;
+  width: 100%;
+  background-color: var(--signal-jade);
+  transform-origin: left center;
+  transform: scaleX(0.04);
+}
+
+/* Cursor-Tracked Radial Specular Spotlight Surface */
+.bench-spotlight-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bench-spotlight-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      460px circle at var(--spot-x, -999px) var(--spot-y, -999px),
+      rgb(42 195 147 / 8%),
+      transparent 45%
+    );
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 220ms var(--ease-out);
+    z-index: 0;
+  }
+
+  .bench-spotlight-surface > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* 3D GLSL Behavioural Fusion Manifold Viewport */
+.bench-manifold-viewport {
+  position: relative;
+  width: 100%;
+  height: 286px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-surface-2);
+  background-image:
+    linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.bench-manifold-viewport[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.bench-manifold-viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.bench-manifold-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.bench-manifold-hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-xs);
+  background-color: var(--bg-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--p-font-mono);
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+  pointer-events: none;
+}
+
+/* Gesture-Driven Policy Threshold What-If Simulator */
+.bench-policy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.bench-policy-canvas-wrap {
+  padding: 10px 10px 6px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-surface-2);
+}
+
+.bench-policy-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.bench-drag-handle {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.bench-policy-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bench-slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bench-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.bench-range-input {
+  width: 100%;
+  accent-color: var(--cta-bg);
+  cursor: pointer;
+}
+
+.bench-projected-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-surface-2);
+  overflow: hidden;
+}
+
+.bench-projected-cell {
+  padding: 8px 10px;
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bench-projected-cell:last-child {
+  border-right: none;
+}
+
+/* Interactive Vector Pipeline & 6-Axis Biomechanical Radar */
+.bench-vector-stage {
+  padding: 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-surface-2);
+}
+
+.bench-topology-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bench-vector-node {
+  cursor: pointer;
+}
+
+@keyframes benchVectorFlow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.bench-vector-pulse-line {
+  animation: benchVectorFlow 1.8s linear infinite;
+}
+
+.bench-vector-readout {
+  padding: 8px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-xs);
+  background-color: var(--bg-surface-2);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+}
+
+.bench-radar-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.95fr) minmax(0, 1.05fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.bench-radar-svg {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.bench-radar-polygon {
+  transition:
+    fill 220ms var(--ease-out),
+    stroke 220ms var(--ease-out);
+}
+
+.bench-radar-legend {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-surface-2);
+  overflow: hidden;
+}
+
+.bench-radar-row {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 130ms var(--ease-out);
+}
+
+.bench-radar-row:last-child {
+  border-bottom: none;
+}
+
+.bench-radar-row[data-active='true'] {
+  background-color: var(--signal-tint-bg);
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
 @media (max-width: 1120px) {
   .bench-analytics-pair,
   .bench-master-detail,
-  .bench-two-col {
+  .bench-two-col,
+  .bench-policy-grid,
+  .bench-radar-layout {
     grid-template-columns: 1fr;
   }
 
