@@ -1,13 +1,3 @@
----
-title: Passive Bot Guard
-emoji: 🛡️
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 7860
-short_description: Privacy-preserving passive behavioural bot detection
----
-
 # Passive Bot Guard (SIH1672)
 
 **Privacy-Preserving Passive Behavioural Bot Detection as an Alternative to CAPTCHA**

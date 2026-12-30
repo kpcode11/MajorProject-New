@@ -2,6 +2,7 @@
 # --- Stage 1: Build TypeScript SDK & React/Three.js Portal ---
 FROM node:20-alpine AS frontend
 WORKDIR /build
+ENV NODE_OPTIONS="--max-old-space-size=1536"
 
 COPY sdk/package.json sdk/package-lock.json ./sdk/
 RUN cd sdk && npm ci --no-fund --no-audit

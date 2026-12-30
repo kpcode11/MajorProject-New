@@ -6,49 +6,47 @@ Serving both the frontend SPA and API (`/v1/*`, `/portal-api/*`, `/admin/*`) fro
 
 ---
 
-## 1. Recommended Free Hosting: Hugging Face Spaces (Docker)
+## 1. Recommended Free Hosting: Render (Free Docker Web Service — No Credit Card)
 
-Hugging Face Spaces provides **2 vCPU / 16 GB RAM** for free without spinning down every 15 minutes, and automatically exposes a **clean, full-screen standalone domain** (`https://<username>-<space-name>.hf.space`) with no Hugging Face wrapper frame.
+Render provides **750 free instance hours/month** (enough to run one web service all month) and deploys directly from your GitHub repository using the root `Dockerfile` and `render.yaml`.
 
-### Deploy via Hugging Face CLI (`hf`)
+### Step-by-Step Deployment
 
-1. **Authenticate once** (uses a Write token from https://huggingface.co/settings/tokens):
+1. **Push your branch to GitHub**:
    ```powershell
-   hf auth login --add-to-git-credential
-   hf auth whoami
+   git push origin deploy
    ```
+   *(Or merge `deploy` into `main` via Pull Request on GitHub so `main` auto-deploys on every commit.)*
 
-2. **Create the Docker Space repository** (replace `<YOUR_HF_USERNAME>`):
-   ```powershell
-   hf repos create <YOUR_HF_USERNAME>/passive-bot-guard --type space --sdk docker --public --exist-ok
-   ```
+2. **Create the Web Service on Render**:
+   - Sign in at https://dashboard.render.com with your **GitHub** account.
+   - Click **New +** → **Web Service** → select your `MajorProject` repository.
+   - Configure:
+     - **Name:** `passive-bot-guard`
+     - **Branch:** `deploy` *(or `main` once merged)*
+     - **Language / Runtime:** **Docker**
+     - **Instance Type:** **Free ($0/month)**
+   - Under **Environment Variables**, add:
+     - `JWT_SECRET` = *(paste output of `python -c "import secrets; print(secrets.token_hex(32))"`)*
+     - *(Optional)* Under **Advanced** → **Health Check Path**: `/v1/health`
+   - Click **Deploy Web Service**.
 
-3. **Configure a production `JWT_SECRET`** (and optional `ADMIN_API_KEY`):
-   ```powershell
-   $jwt = python -c "import secrets; print(secrets.token_hex(32))"
-   hf spaces secrets add <YOUR_HF_USERNAME>/passive-bot-guard --secrets "JWT_SECRET=$jwt"
-   ```
-   > **Security Console access note:** Leaving `ADMIN_API_KEY` at its default lets public visitors and hackathon judges explore the interactive **Security console** (`/?page=admin`). If you want `/admin/*` restricted in production, also set a secret `ADMIN_API_KEY` via `hf spaces secrets add`.
+   > **Security Console access note:** Leaving `ADMIN_API_KEY` unset keeps the demo default so visitors and judges can freely explore the interactive **Security console** (`/?page=admin`). Add a custom `ADMIN_API_KEY` environment variable in Render if you want `/admin/*` restricted.
 
-4. **Push to deploy**:
-   ```powershell
-   git remote add space https://huggingface.co/spaces/<YOUR_HF_USERNAME>/passive-bot-guard
-   git push space HEAD:main
-   ```
+3. **Open Your Live Public URL**:
+   Once the Docker build finishes (~3–4 minutes), your app is live at:
+   - **Public Portal & 3D Telemetry Overview:** `https://passive-bot-guard.onrender.com`
+   - **Security Console:** `https://passive-bot-guard.onrender.com/?page=admin`
+   - **Health Check:** `https://passive-bot-guard.onrender.com/v1/health`
 
-5. **Monitor build logs and open the live app**:
-   ```powershell
-   hf spaces logs <YOUR_HF_USERNAME>/passive-bot-guard --build --follow
-   ```
-   - **Standalone public URL:** `https://<your-hf-username>-passive-bot-guard.hf.space`
-   - **Security console URL:** `https://<your-hf-username>-passive-bot-guard.hf.space/?page=admin`
-   - **Health check:** `https://<your-hf-username>-passive-bot-guard.hf.space/v1/health`
+4. **(Optional) Prevent Free-Tier Cold Starts (Keep Warm 24/7)**:
+   Render's free tier spins down after 15 minutes of inactivity (~45s wake-up on the next visit), while giving 750 free hours/month (31.25 days). To keep it instant 24/7 for judges or portfolio visitors, point a free uptime monitor (such as https://uptimerobot.com or https://cron-job.org) at `GET https://passive-bot-guard.onrender.com/v1/health` every **14 minutes**.
 
 ---
 
 ## 2. Local Docker Verification
 
-Before or after pushing, you can build and run the exact production image locally:
+You can build and run the exact production container locally at any time:
 
 ```powershell
 docker build -t passive-botguard .
@@ -59,9 +57,10 @@ Then visit `http://localhost:7860` and `http://localhost:7860/v1/health`.
 
 ---
 
-## 3. Alternative Platforms (Render / Railway / Fly.io)
+## 3. Other Container Platforms (Railway / Fly.io / Hugging Face Spaces PRO)
 
-The same root `Dockerfile` runs unchanged on any container platform because it respects `${PORT:-7860}`:
+The same root `Dockerfile` runs unchanged on any container platform because it binds to `${PORT:-7860}` as non-root `UID 1000`:
 
-- **Render / Railway:** Connect your GitHub repository, choose **Docker**, and set `JWT_SECRET` in Environment Variables.
-- **Scaling note:** Keep `--workers 1` (single instance) when `STORE_BACKEND=memory` so single-use nonces and step-up challenge IDs share the same in-memory store. To scale horizontally across multiple workers or replicas, set `STORE_BACKEND=redis`, `REDIS_URL`, and a shared PostgreSQL `DATABASE_URL`.
+- **Railway / Fly.io:** Connect the GitHub repository, set `JWT_SECRET`, and deploy via `Dockerfile`.
+- **Hugging Face Spaces:** Note that Hugging Face now requires a paid **PRO** subscription to host Docker Spaces (`402 Payment Required` on free accounts).
+- **Horizontal Scaling:** Keep `--workers 1` (single replica) when `STORE_BACKEND=memory` so single-use nonces and step-up challenge IDs share the same in-memory store. For multi-worker or multi-replica scaling, configure `STORE_BACKEND=redis`, `REDIS_URL`, and a PostgreSQL `DATABASE_URL`.

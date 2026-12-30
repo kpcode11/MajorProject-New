@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: passive-bot-guard
+    runtime: docker
+    plan: free
+    healthCheckPath: /v1/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STORE_BACKEND
+        value: memory
+      - key: DATABASE_URL
+        value: sqlite:////tmp/botguard.db
+      - key: STORE_FEATURES_IN_DB
+        value: "true"
+      - key: PROTECTION_MODE
+        value: passive
