@@ -1,6 +1,6 @@
 # BotGuard Operational Admin Dashboard (`Phase 9`)
 
-The React + Recharts-compatible Admin Dashboard (`P9-02`) is served inside the Vite application at [`portal/src/pages/AdminDashboardPage.tsx`](../portal/src/pages/AdminDashboardPage.tsx) (`http://127.0.0.1:5173/?page=admin` or via the **Admin dashboard** navigation tab) and styled using [`supabase/DESIGN.md`](../supabase/DESIGN.md) tokens ([`portal/src/designTokens.ts`](../portal/src/designTokens.ts)).
+The React + Recharts-compatible Admin Dashboard (`P9-02`) is served inside the Vite application at [`portal/src/pages/AdminDashboardPage.tsx`](../portal/src/pages/AdminDashboardPage.tsx) (`http://127.0.0.1:5173/?page=admin`, standalone `http://127.0.0.1:5174`, or via the **Security console** navigation tab) and styled using the Option 1 **Telemetry Bench** token system ([`portal/Design.md`](../portal/Design.md) and [`portal/src/designTokens.ts`](../portal/src/designTokens.ts)).
 
 ## Views Implemented (`P9-02`)
 1. **Overview (`GET /admin/overview`)**: Requests per minute, allow/challenge/deny split, scoring latency (`mean`, `p50`, `p95`), and loaded ONNX model versions (`mouse`, `keyboard`, `fusion`, `touch`).

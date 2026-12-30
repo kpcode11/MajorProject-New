@@ -1,0 +1,921 @@
+{
+  "version": 1,
+  "targets": [
+    "portal/src",
+    "dashboard/index.ts"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "portal/src/adminApi.ts",
+      "file": "portal/src/adminApi.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/api.ts",
+      "file": "portal/src/api.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/App.tsx",
+      "file": "portal/src/App.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#portal-main-content",
+      "line": 99,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "http://127.0.0.1:5173",
+      "line": 159,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTheme",
+      "line": 137,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActivePage",
+      "line": 152,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActivePage",
+      "line": 178,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActivePage",
+      "line": 190,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onNavigate setActivePage",
+      "line": 208,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "botguard-status",
+      "line": 65,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "last-decision",
+      "line": 70,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "skip-to-main",
+      "line": 99,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "demo-disclaimer-banner",
+      "line": 105,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "theme-toggle",
+      "line": 134,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "nav-admin",
+      "line": 150,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "nav-admin",
+      "line": 188,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "portal-main-content",
+      "line": 203,
+      "file": "portal/src/App.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/dashboard/RechartsCompat.tsx",
+      "file": "portal/src/dashboard/RechartsCompat.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/designTokens.ts",
+      "file": "portal/src/designTokens.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/main.tsx",
+      "file": "portal/src/main.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/pages/AdminDashboardPage.tsx",
+      "file": "portal/src/pages/AdminDashboardPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setApiKey",
+      "line": 330,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick loadAll",
+      "line": 336,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveAdminTab",
+      "line": 418,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSelectedSensitivity",
+      "line": 607,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDecisionFilter",
+      "line": 695,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleSelectAssessment",
+      "line": 774,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown e.preventDefault",
+      "line": 775,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleMarkFeedback",
+      "line": 993,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleMarkFeedback",
+      "line": 1001,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleMarkFeedback",
+      "line": 1010,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleMarkFeedback",
+      "line": 1583,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handlePurgeNow",
+      "line": 1619,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "page-admin-dashboard",
+      "line": 263,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "admin-api-key-input",
+      "line": 327,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "admin-refresh-btn",
+      "line": 335,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "admin-error-banner",
+      "line": 347,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "admin-status-notice",
+      "line": 364,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "admin-subnav-tabs",
+      "line": 382,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-overview",
+      "line": 435,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "metric-rpm",
+      "line": 454,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "metric-decisions",
+      "line": 472,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "metric-latency",
+      "line": 507,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "metric-models",
+      "line": 529,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-scores",
+      "line": 572,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "sensitivity-select",
+      "line": 605,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "scores-histogram-svg",
+      "line": 621,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-session-detail",
+      "line": 658,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "decision-filter-select",
+      "line": 693,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "assessments-table",
+      "line": 716,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "session-inspector-pane",
+      "line": 829,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-assessment-id",
+      "line": 847,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-rules-fired",
+      "line": 875,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-top-features",
+      "line": 898,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-sub-scores",
+      "line": 930,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "mark-fp-btn",
+      "line": 992,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "mark-fn-btn",
+      "line": 1000,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "clear-feedback-btn",
+      "line": 1009,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "kinematics-deep-inspector",
+      "line": 1029,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-mouse-kinematics",
+      "line": 1059,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-keyboard-kinematics",
+      "line": 1192,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-rules-checklist",
+      "line": 1326,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-sim-results",
+      "line": 1403,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "sim-results-chart-svg",
+      "line": 1421,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "sim-results-table",
+      "line": 1452,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-feedback",
+      "line": 1531,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "feedback-queue-list",
+      "line": 1552,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-privacy",
+      "line": 1601,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "run-purge-btn",
+      "line": 1618,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "privacy-feature-ttl",
+      "line": 1644,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "privacy-record-counts",
+      "line": 1673,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "privacy-last-purge",
+      "line": 1691,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "dashboard-integration-guide",
+      "line": 1719,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "admin-dashboard-heading",
+      "line": 305,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "admin-api-key-input",
+      "line": 326,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-overview-heading",
+      "line": 442,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-scores-heading",
+      "line": 589,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "sensitivity-select",
+      "line": 604,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-session-detail-heading",
+      "line": 676,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "decision-filter-select",
+      "line": 692,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-sim-results-heading",
+      "line": 1409,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-feedback-heading",
+      "line": 1535,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-privacy-heading",
+      "line": 1613,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "view-integration-heading",
+      "line": 1725,
+      "file": "portal/src/pages/AdminDashboardPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/pages/CentreSearchPage.tsx",
+      "file": "portal/src/pages/CentreSearchPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "query",
+      "line": 91,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "serviceType",
+      "line": 110,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSubmit",
+      "line": 86,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQuery",
+      "line": 101,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setServiceType",
+      "line": 115,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "page-centre-search",
+      "line": 77,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "centre-query-input",
+      "line": 97,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "centre-service-select",
+      "line": 113,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "search-centres-btn",
+      "line": 127,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "centre-validation-error",
+      "line": 139,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "centre-search-status",
+      "line": 149,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "centre-results",
+      "line": 160,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "centre-search-heading",
+      "line": 81,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "centre-query",
+      "line": 92,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "centre-service",
+      "line": 111,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "centre-validation-error",
+      "line": 137,
+      "file": "portal/src/pages/CentreSearchPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/pages/LandingPage.tsx",
+      "file": "portal/src/pages/LandingPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "testid",
+      "value": "page-landing",
+      "line": 51,
+      "file": "portal/src/pages/LandingPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "portal-welcome-heading",
+      "line": 53,
+      "file": "portal/src/pages/LandingPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/pages/ResidentLoginPage.tsx",
+      "file": "portal/src/pages/ResidentLoginPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "identifier",
+      "line": 59,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSubmit",
+      "line": 54,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setIdentifier",
+      "line": 74,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "page-login",
+      "line": 44,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "identifier-input",
+      "line": 66,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "login-validation-error",
+      "line": 81,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "send-otp-btn",
+      "line": 91,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "otp-result",
+      "line": 103,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-page-heading",
+      "line": 48,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "resident-identifier-hint",
+      "line": 49,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "resident-identifier",
+      "line": 60,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-validation-error",
+      "line": 79,
+      "file": "portal/src/pages/ResidentLoginPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/pages/UpdateDetailsPage.tsx",
+      "file": "portal/src/pages/UpdateDetailsPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "fullName",
+      "line": 76,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "address",
+      "line": 94,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "pincode",
+      "line": 113,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "city",
+      "line": 132,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "language",
+      "line": 153,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "confirmed",
+      "line": 169,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSubmit",
+      "line": 71,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFullName",
+      "line": 85,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAddress",
+      "line": 103,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPincode",
+      "line": 123,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setCity",
+      "line": 137,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setLanguage",
+      "line": 158,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setConfirmed",
+      "line": 176,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "page-update-details",
+      "line": 61,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-name-input",
+      "line": 82,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-address-input",
+      "line": 100,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-pincode-input",
+      "line": 120,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-city-select",
+      "line": 135,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-language-select",
+      "line": 156,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "detail-confirm-checkbox",
+      "line": 173,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "details-validation-error",
+      "line": 187,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "submit-details-btn",
+      "line": 197,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "testid",
+      "value": "details-result",
+      "line": 209,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "update-details-heading",
+      "line": 65,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "detail-name",
+      "line": 77,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "detail-address",
+      "line": 95,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "detail-pincode",
+      "line": 114,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "detail-city",
+      "line": 133,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "detail-language",
+      "line": 154,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "detail-confirm",
+      "line": 170,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "details-validation-error",
+      "line": 185,
+      "file": "portal/src/pages/UpdateDetailsPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "portal/src/styles.css",
+      "file": "portal/src/styles.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "dashboard/index.ts",
+      "file": "dashboard/index.ts",
+      "line": 1
+    }
+  ]
+}

@@ -1,15 +1,10 @@
 /**
- * Phase 9 Admin Dashboard (`P9-02`) styled strictly with `supabase/DESIGN.md`.
+ * Phase 9 Operational Admin Dashboard (`P9-02`) styled in Option 1 ("Telemetry Bench").
  *
- * Implements the 6 required operational views:
- *  1. Overview: requests/min, allow/challenge/deny split, latency (mean/p50/p95), model versions.
- *  2. Score distribution histogram with policy threshold reference lines.
- *  3. Session detail: decision, band, rules fired, top contributing features (derived values only,
- *     no raw traces), challenge history.
- *  4. Simulator results per tier (from `/admin/sim-results` / `sim_runs.jsonl`).
- *  5. Feedback queue: mark "false positive / false negative" (`fp` / `fn`), stored only and never
- *     auto-used for training.
- *  6. Privacy panel: retention settings, record counts, last purge, and manual purge trigger.
+ * Implements the 6 operational views + integration reference on a calm, high-density
+ * engineering surface with strict `tabular-nums`, semantic-only status encoding
+ * (`allow` = emerald, `challenge` = warm amber, `deny` = muted oxide crimson),
+ * custom interactive SVG chart tooltips, and full light/dark token parity.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -42,13 +37,6 @@ import {
   XAxis,
   YAxis,
 } from '../dashboard/RechartsCompat.js';
-import {
-  SUPABASE_COLORS,
-  SUPABASE_COMPONENTS,
-  SUPABASE_FONTS,
-  SUPABASE_RADII,
-  SUPABASE_TYPOGRAPHY,
-} from '../designTokens.js';
 
 export interface AdminDashboardPageProps {
   initialApiKey?: string;
@@ -101,6 +89,12 @@ const FALLBACK_SCORES: AdminScoresData = {
     login: 'medium',
   },
 };
+
+function decisionTone(decision: string): 'allow' | 'challenge' | 'deny' {
+  if (decision === 'allow') return 'allow';
+  if (decision === 'challenge') return 'challenge';
+  return 'deny';
+}
 
 export function AdminDashboardPage({
   initialApiKey = DEFAULT_ADMIN_API_KEY,
@@ -259,68 +253,26 @@ export function AdminDashboardPage({
   const passiveSimTiers = simResults.tiers.filter((t) => t.protection_mode === 'passive');
 
   return (
-    <div
-      data-testid="page-admin-dashboard"
-      className="admin-dashboard"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
-        fontFamily: SUPABASE_FONTS.sans,
-        color: SUPABASE_COLORS.ink,
-      }}
-    >
-      {/* Top Header & API Key Bar */}
-      <section
-        aria-labelledby="admin-dashboard-heading"
-        style={{
-          ...SUPABASE_COMPONENTS.cardFeatureLight,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            flexWrap: 'wrap',
-            gap: '16px',
-          }}
-        >
+    <div data-testid="page-admin-dashboard" className="admin-dashboard bench-root">
+      {/* Top Command & Authentication Bar */}
+      <section aria-labelledby="admin-dashboard-heading" className="bench-panel bench-command-bar">
+        <div className="bench-command-top">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={SUPABASE_COMPONENTS.pillTagGreen}>PHASE 9 TELEMETRY</span>
-              <span
-                style={{
-                  ...SUPABASE_COMPONENTS.pillTagSoft,
-                  fontFamily: SUPABASE_FONTS.mono,
-                }}
-              >
-                mode: {overview.protection_mode}
+            <div className="bench-badge-row">
+              <span className="bench-pill" data-tone="allow">
+                Telemetry bench
               </span>
+              <span className="bench-pill">mode: {overview.protection_mode}</span>
             </div>
-            <h2
-              id="admin-dashboard-heading"
-              style={{
-                ...SUPABASE_TYPOGRAPHY.displayMd,
-                margin: 0,
-              }}
-            >
+            <h2 id="admin-dashboard-heading" className="bench-title">
               Operational BotGuard Dashboard
             </h2>
-            <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '4px 0 0' }}>
-              {overview.auth_note}
-            </p>
+            <p className="bench-subtitle">{overview.auth_note}</p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <label
-              htmlFor="admin-api-key-input"
-              style={{ ...SUPABASE_TYPOGRAPHY.caption, fontWeight: 500 }}
-            >
-              Admin Key:
+          <div className="bench-auth-controls">
+            <label htmlFor="admin-api-key-input" className="bench-label">
+              Admin Key
             </label>
             <input
               id="admin-api-key-input"
@@ -328,13 +280,13 @@ export function AdminDashboardPage({
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              style={{ ...SUPABASE_COMPONENTS.textInput, width: '160px' }}
+              className="bench-input bench-input-key"
             />
             <button
               type="button"
               data-testid="admin-refresh-btn"
               onClick={() => void loadAll()}
-              style={SUPABASE_COMPONENTS.buttonPrimaryGreen}
+              className="bench-btn-primary"
             >
               {loading ? 'Refreshing…' : 'Refresh Telemetry'}
             </button>
@@ -342,68 +294,40 @@ export function AdminDashboardPage({
         </div>
 
         {errorMsg && (
-          <div
-            role="alert"
-            data-testid="admin-error-banner"
-            style={{
-              padding: '10px 14px',
-              borderRadius: SUPABASE_RADII.sm,
-              border: `1px solid ${SUPABASE_COLORS.accentCrimson}`,
-              backgroundColor: SUPABASE_COLORS.canvasSoft,
-              color: SUPABASE_COLORS.accentCrimson,
-              fontSize: '13px',
-            }}
-          >
+          <div role="alert" data-testid="admin-error-banner" className="bench-alert">
             {errorMsg}
           </div>
         )}
 
         {statusNotice && (
-          <div
-            role="status"
-            data-testid="admin-status-notice"
-            style={{
-              padding: '10px 14px',
-              borderRadius: SUPABASE_RADII.sm,
-              border: `1px solid ${SUPABASE_COLORS.primaryDeep}`,
-              backgroundColor: SUPABASE_COLORS.canvasSoft,
-              color: SUPABASE_COLORS.ink,
-              fontSize: '13px',
-            }}
-          >
+          <div role="status" data-testid="admin-status-notice" className="bench-notice">
             {statusNotice}
           </div>
         )}
 
-        {/* Admin Console Sub-Navigation Tabs */}
+        {/* Segmented Sub-Navigation */}
         <div
           role="group"
           aria-label="Admin console views"
           data-testid="admin-subnav-tabs"
-          style={{
-            display: 'flex',
-            gap: '8px',
-            flexWrap: 'wrap',
-            paddingTop: '12px',
-            borderTop: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-          }}
+          className="bench-tabs"
         >
           {(
             [
-              { id: 'all', label: 'All Operational Views', testId: 'admin-tab-all' },
+              { id: 'all', label: 'All operational views', testId: 'admin-tab-all' },
               {
                 id: 'kinematics',
-                label: 'User Kinematics & 13-Rule Inspector',
+                label: 'Session kinematics & 13-rule inspector',
                 testId: 'admin-tab-kinematics',
               },
               {
                 id: 'analytics',
-                label: 'Traffic & Bot Simulator Analytics',
+                label: 'Traffic & simulator analytics',
                 testId: 'admin-tab-analytics',
               },
               {
                 id: 'integration',
-                label: 'Website Integration Guide',
+                label: 'SDK integration reference',
                 testId: 'admin-tab-integration',
               },
             ] as const
@@ -416,11 +340,7 @@ export function AdminDashboardPage({
                 data-testid={tab.testId}
                 aria-pressed={isTabActive}
                 onClick={() => setActiveAdminTab(tab.id)}
-                style={
-                  isTabActive
-                    ? SUPABASE_COMPONENTS.buttonPrimaryGreen
-                    : SUPABASE_COMPONENTS.buttonSecondaryOutline
-                }
+                className="bench-tab"
               >
                 {tab.label}
               </button>
@@ -429,135 +349,76 @@ export function AdminDashboardPage({
         </div>
       </section>
 
-      {/* 1. OVERVIEW VIEW */}
+      {/* 1. SYSTEM OVERVIEW & ACTIVE MODELS */}
       <section
         aria-labelledby="view-overview-heading"
         data-testid="dashboard-overview"
         style={{
-          display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'flex' : 'none',
-          flexDirection: 'column',
-          gap: '16px',
+          display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
         }}
       >
-        <h3 id="view-overview-heading" style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}>
-          1. System Overview & Active Models
-        </h3>
+        <div className="bench-section-head">
+          <h3 id="view-overview-heading" className="bench-section-title">
+            1. System Overview &amp; Active Models
+          </h3>
+        </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-            gap: '16px',
-          }}
-        >
-          {/* RPM Card */}
-          <div style={SUPABASE_COMPONENTS.cardFeatureLight} data-testid="metric-rpm">
-            <div style={SUPABASE_TYPOGRAPHY.caption}>Requests / Min (5m window)</div>
-            <div style={{ ...SUPABASE_TYPOGRAPHY.displayLg, marginTop: '6px' }}>
-              {overview.requests_per_minute.toFixed(1)}
-            </div>
-            <div
-              style={{
-                ...SUPABASE_TYPOGRAPHY.micro,
-                color: SUPABASE_COLORS.inkMute,
-                marginTop: '6px',
-              }}
-            >
-              Total assessments: <strong>{overview.total_assessments}</strong> · Last 1m:{' '}
+        <div className="bench-kpi-grid">
+          <div className="bench-kpi-card" data-testid="metric-rpm">
+            <div className="bench-kpi-label">Requests / Min (5m window)</div>
+            <div className="bench-kpi-value">{overview.requests_per_minute.toFixed(1)}</div>
+            <div className="bench-kpi-meta">
+              Total assessments: <strong>{overview.total_assessments}</strong> | Last 1m:{' '}
               <strong>{overview.requests_last_1m}</strong>
             </div>
           </div>
 
-          {/* Decision Split Card */}
-          <div style={SUPABASE_COMPONENTS.cardFeatureLight} data-testid="metric-decisions">
-            <div style={SUPABASE_TYPOGRAPHY.caption}>Allow / Challenge / Deny Split</div>
-            <div
-              style={{
-                display: 'flex',
-                gap: '12px',
-                alignItems: 'baseline',
-                marginTop: '6px',
-                fontFamily: SUPABASE_FONTS.mono,
-                fontSize: '20px',
-                fontWeight: 500,
-              }}
-            >
-              <span style={{ color: SUPABASE_COLORS.primaryText }}>
-                {overview.decisions.allow}A
-              </span>
-              <span style={{ color: SUPABASE_COLORS.ink }}>{overview.decisions.challenge}C</span>
-              <span style={{ color: SUPABASE_COLORS.accentCrimson }}>
-                {overview.decisions.deny}D
-              </span>
+          <div className="bench-kpi-card" data-testid="metric-decisions">
+            <div className="bench-kpi-label">Allow / Challenge / Deny Split</div>
+            <div className="bench-kpi-split">
+              <span className="bench-split-allow">{overview.decisions.allow}A</span>
+              <span className="bench-split-challenge">{overview.decisions.challenge}C</span>
+              <span className="bench-split-deny">{overview.decisions.deny}D</span>
             </div>
-            <div
-              style={{
-                ...SUPABASE_TYPOGRAPHY.micro,
-                color: SUPABASE_COLORS.inkMute,
-                marginTop: '6px',
-              }}
-            >
-              Allow {(overview.decision_rates.allow * 100).toFixed(1)}% · Challenge{' '}
-              {(overview.decision_rates.challenge * 100).toFixed(1)}% · Deny{' '}
+            <div className="bench-kpi-meta">
+              Allow {(overview.decision_rates.allow * 100).toFixed(1)}% | Challenge{' '}
+              {(overview.decision_rates.challenge * 100).toFixed(1)}% | Deny{' '}
               {(overview.decision_rates.deny * 100).toFixed(1)}%
             </div>
           </div>
 
-          {/* Latency Card */}
-          <div style={SUPABASE_COMPONENTS.cardFeatureLight} data-testid="metric-latency">
-            <div style={SUPABASE_TYPOGRAPHY.caption}>Scoring Latency (ms)</div>
-            <div style={{ ...SUPABASE_TYPOGRAPHY.displayLg, marginTop: '6px' }}>
+          <div className="bench-kpi-card" data-testid="metric-latency">
+            <div className="bench-kpi-label">Scoring Latency (ms)</div>
+            <div className="bench-kpi-value">
               {overview.latency_ms.p50.toFixed(2)}
-              <span style={{ fontSize: '14px', color: SUPABASE_COLORS.inkMute }}> ms p50</span>
+              <span className="bench-kpi-unit"> ms p50</span>
             </div>
-            <div
-              style={{
-                ...SUPABASE_TYPOGRAPHY.micro,
-                color: SUPABASE_COLORS.inkMute,
-                marginTop: '6px',
-              }}
-            >
-              Mean: {overview.latency_ms.mean.toFixed(2)} ms · p95:{' '}
+            <div className="bench-kpi-meta">
+              Mean: {overview.latency_ms.mean.toFixed(2)} ms | p95:{' '}
               <strong>{overview.latency_ms.p95.toFixed(2)} ms</strong>
             </div>
           </div>
 
-          {/* Dark Featured Card: Model Versions (`card-feature-dark` from supabase/DESIGN.md) */}
-          <div
-            className="admin-model-card"
-            style={SUPABASE_COMPONENTS.cardFeatureLight}
-            data-testid="metric-models"
-          >
-            <div className="admin-muted-label">Loaded ONNX Models</div>
-            <div
-              style={{
-                marginTop: '10px',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '6px',
-                fontFamily: SUPABASE_FONTS.mono,
-                fontSize: '12px',
-              }}
-            >
+          <div className="bench-kpi-card" data-testid="metric-models">
+            <div className="bench-kpi-label">Loaded ONNX Models</div>
+            <div className="bench-model-grid">
               <div>
-                <span className="admin-muted-label">mouse: </span>
-                <span className="admin-accent-value">
-                  {overview.model_versions.mouse ?? 'none'}
-                </span>
+                <span className="bench-model-key">mouse: </span>
+                <span className="bench-model-val">{overview.model_versions.mouse ?? 'none'}</span>
               </div>
               <div>
-                <span className="admin-muted-label">keyboard: </span>
-                <span className="admin-accent-value">
+                <span className="bench-model-key">keyboard: </span>
+                <span className="bench-model-val">
                   {overview.model_versions.keyboard ?? 'none'}
                 </span>
               </div>
               <div>
-                <span className="admin-muted-label">fusion: </span>
-                <span>{overview.model_versions.fusion ?? 'none'}</span>
+                <span className="bench-model-key">fusion: </span>
+                <span className="bench-model-val">{overview.model_versions.fusion ?? 'none'}</span>
               </div>
               <div>
-                <span className="admin-muted-label">touch: </span>
-                <span className="admin-muted-label">
+                <span className="bench-model-key">touch: </span>
+                <span className="bench-model-key">
                   {overview.model_versions.touch ?? 'skipped (P8)'}
                 </span>
               </div>
@@ -566,46 +427,37 @@ export function AdminDashboardPage({
         </div>
       </section>
 
-      {/* 2. SCORE DISTRIBUTION HISTOGRAM WITH THRESHOLD LINES */}
+      {/* 2. SCORE DISTRIBUTION HISTOGRAM WITH POLICY THRESHOLD LINES */}
       <section
         aria-labelledby="view-scores-heading"
         data-testid="dashboard-scores"
+        className="bench-panel"
         style={{
-          ...SUPABASE_COMPONENTS.cardFeatureLight,
           display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '16px',
-          }}
-        >
+        <div className="bench-section-head">
           <div>
-            <h3 id="view-scores-heading" style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}>
-              2. Risk Score Distribution & Policy Thresholds
+            <h3 id="view-scores-heading" className="bench-section-title">
+              2. Risk Score Distribution &amp; Policy Thresholds
             </h3>
-            <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '4px 0 0' }}>
-              Histogram across <code>[0.0, 1.0]</code> with vertical policy cutoffs (
-              <code>allow_below={activeThreshold.allow_below.toFixed(2)}</code>,{' '}
+            <p className="bench-section-caption">
+              Stacked decision histogram across <code>[0.0, 1.0]</code> with policy reference lines
+              (<code>allow_below={activeThreshold.allow_below.toFixed(2)}</code>,{' '}
               <code>deny_at_or_above={activeThreshold.deny_at_or_above.toFixed(2)}</code>).
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label htmlFor="sensitivity-select" style={SUPABASE_TYPOGRAPHY.caption}>
-              Threshold class:
+          <div className="bench-auth-controls">
+            <label htmlFor="sensitivity-select" className="bench-label">
+              Threshold class
             </label>
             <select
               id="sensitivity-select"
               data-testid="sensitivity-select"
               value={selectedSensitivity}
               onChange={(e) => setSelectedSensitivity(e.target.value as 'high' | 'medium' | 'low')}
-              style={SUPABASE_COMPONENTS.textInput}
+              className="bench-select"
             >
               <option value="high">high (otp_request, details_update)</option>
               <option value="medium">medium (centre_search, login)</option>
@@ -625,75 +477,63 @@ export function AdminDashboardPage({
             <YAxis allowDecimals={false} />
             <Tooltip />
             <Legend />
-            <Bar dataKey="allow" name="Allow" stackId="decisions" fill={SUPABASE_COLORS.primary} />
+            <Bar
+              dataKey="allow"
+              name="Allow"
+              stackId="decisions"
+              fill="var(--status-allow-chart)"
+            />
             <Bar
               dataKey="challenge"
               name="Challenge"
               stackId="decisions"
-              fill={SUPABASE_COLORS.accentYellow}
+              fill="var(--status-challenge-chart)"
             />
-            <Bar
-              dataKey="deny"
-              name="Deny"
-              stackId="decisions"
-              fill={SUPABASE_COLORS.accentCrimson}
-            />
+            <Bar dataKey="deny" name="Deny" stackId="decisions" fill="var(--status-deny-chart)" />
             <ReferenceLine
               x={activeThreshold.allow_below}
               label={`allow < ${activeThreshold.allow_below.toFixed(2)}`}
-              stroke={SUPABASE_COLORS.primaryText}
+              stroke="var(--status-allow-fg)"
             />
             <ReferenceLine
               x={activeThreshold.deny_at_or_above}
               label={`deny >= ${activeThreshold.deny_at_or_above.toFixed(2)}`}
-              stroke={SUPABASE_COLORS.accentCrimson}
+              stroke="var(--status-deny-fg)"
             />
           </BarChart>
         </ResponsiveContainer>
       </section>
 
-      {/* 3. SESSION DETAIL & RECENT ASSESSMENTS */}
+      {/* 3. SESSION ASSESSMENTS & DERIVED FEATURE INSPECTOR */}
       <section
         aria-labelledby="view-session-detail-heading"
         data-testid="dashboard-session-detail"
+        className="bench-panel"
         style={{
-          ...SUPABASE_COMPONENTS.cardFeatureLight,
           display: activeAdminTab === 'all' || activeAdminTab === 'kinematics' ? 'block' : 'none',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '16px',
-          }}
-        >
+        <div className="bench-section-head">
           <div>
-            <h3
-              id="view-session-detail-heading"
-              style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}
-            >
-              3. Session Assessments & Derived Feature Inspector
+            <h3 id="view-session-detail-heading" className="bench-section-title">
+              3. Session Assessments &amp; Derived Feature Inspector
             </h3>
-            <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '4px 0 0' }}>
+            <p className="bench-section-caption">
               Inspect per-session decision, risk band, fired rules, and top contributing derived
-              features (raw coordinate and keystroke traces are never stored).
+              features (raw coordinate and keystroke traces are never persisted).
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label htmlFor="decision-filter-select" style={SUPABASE_TYPOGRAPHY.caption}>
-              Filter decision:
+          <div className="bench-auth-controls">
+            <label htmlFor="decision-filter-select" className="bench-label">
+              Filter decision
             </label>
             <select
               id="decision-filter-select"
               data-testid="decision-filter-select"
               value={decisionFilter}
               onChange={(e) => setDecisionFilter(e.target.value)}
-              style={SUPABASE_COMPONENTS.textInput}
+              className="bench-select"
             >
               <option value="">All decisions ({assessments.total})</option>
               <option value="allow">allow</option>
@@ -703,72 +543,36 @@ export function AdminDashboardPage({
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: '20px',
-          }}
-        >
+        <div className="bench-master-detail">
           {/* Left: Assessments Table */}
-          <div style={{ overflowX: 'auto' }}>
-            <table
-              data-testid="assessments-table"
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                fontSize: '13px',
-              }}
-            >
+          <div className="bench-table-scroll">
+            <table data-testid="assessments-table" className="bench-table">
               <thead>
-                <tr
-                  style={{
-                    borderBottom: `1px solid ${SUPABASE_COLORS.hairline}`,
-                    textAlign: 'left',
-                    color: SUPABASE_COLORS.inkMute,
-                  }}
-                >
-                  <th scope="col" style={{ padding: '8px' }}>
-                    ID
-                  </th>
-                  <th scope="col" style={{ padding: '8px' }}>
-                    Action
-                  </th>
-                  <th scope="col" style={{ padding: '8px' }}>
-                    Decision
-                  </th>
-                  <th scope="col" style={{ padding: '8px' }}>
-                    Score
-                  </th>
-                  <th scope="col" style={{ padding: '8px' }}>
-                    Rules
-                  </th>
-                  <th scope="col" style={{ padding: '8px' }}>
-                    Feedback
-                  </th>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Decision</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Rules</th>
+                  <th scope="col">Feedback</th>
                 </tr>
               </thead>
               <tbody>
                 {assessments.items.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={6}
-                      style={{
-                        padding: '16px 8px',
-                        color: SUPABASE_COLORS.inkMute,
-                        textAlign: 'center',
-                      }}
-                    >
-                      No assessments recorded yet. Run a portal action or simulator session.
+                    <td colSpan={6} style={{ textAlign: 'center', padding: '18px 10px' }}>
+                      No assessments recorded yet. Execute a portal flow or simulator run.
                     </td>
                   </tr>
                 ) : (
                   assessments.items.map((item) => {
                     const isSelected = selectedDetail?.id === item.id;
                     return (
+                      /* unslop-anything-ignore clickable-div */
                       <tr
                         key={item.id}
                         data-testid={`assessment-row-${item.id}`}
+                        data-selected={isSelected}
                         tabIndex={0}
                         aria-label={`Inspect assessment ${item.id.slice(0, 8)} (${item.action}, ${item.decision})`}
                         onClick={() => void handleSelectAssessment(item.id)}
@@ -778,43 +582,19 @@ export function AdminDashboardPage({
                             void handleSelectAssessment(item.id);
                           }
                         }}
-                        style={{
-                          borderBottom: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-                          backgroundColor: isSelected
-                            ? SUPABASE_COLORS.canvasSoft
-                            : SUPABASE_COLORS.canvas,
-                          cursor: 'pointer',
-                        }}
+                        className="bench-row-interactive"
                       >
-                        <td
-                          style={{
-                            padding: '8px',
-                            fontFamily: SUPABASE_FONTS.mono,
-                            fontSize: '12px',
-                          }}
-                        >
-                          {item.id.slice(0, 8)}
-                        </td>
-                        <td style={{ padding: '8px' }}>{item.action}</td>
-                        <td style={{ padding: '8px' }}>
-                          <span
-                            style={
-                              item.decision === 'allow'
-                                ? SUPABASE_COMPONENTS.pillTagGreen
-                                : SUPABASE_COMPONENTS.pillTagSoft
-                            }
-                          >
+                        <td className="bench-mono">{item.id.slice(0, 8)}</td>
+                        <td>{item.action}</td>
+                        <td>
+                          <span className="bench-pill" data-tone={decisionTone(item.decision)}>
                             {item.decision} ({item.band})
                           </span>
                         </td>
-                        <td style={{ padding: '8px', fontFamily: SUPABASE_FONTS.mono }}>
-                          {item.score.toFixed(3)}
-                        </td>
-                        <td style={{ padding: '8px', fontFamily: SUPABASE_FONTS.mono }}>
-                          {item.rules_fired.length}
-                        </td>
-                        <td style={{ padding: '8px' }}>
-                          {item.feedback ? item.feedback.toUpperCase() : '—'}
+                        <td className="bench-mono">{item.score.toFixed(3)}</td>
+                        <td className="bench-mono">{item.rules_fired.length}</td>
+                        <td className="bench-mono">
+                          {item.feedback ? item.feedback.toUpperCase() : '-'}
                         </td>
                       </tr>
                     );
@@ -824,61 +604,35 @@ export function AdminDashboardPage({
             </table>
           </div>
 
-          {/* Right: Composited Dark Inspector (`canvas-night` from supabase/DESIGN.md) */}
-          <div
-            data-testid="session-inspector-pane"
-            className="admin-inspector"
-            style={SUPABASE_COMPONENTS.cardFeatureLight}
-          >
+          {/* Right: Session Detail Inspector */}
+          <div data-testid="session-inspector-pane" className="bench-inspector">
             {selectedDetail ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                  }}
-                >
+              <>
+                <div className="bench-inspector-head">
                   <div>
-                    <div className="admin-muted-label">Session Assessment ID</div>
-                    <div
-                      data-testid="detail-assessment-id"
-                      style={{ fontFamily: SUPABASE_FONTS.mono, fontSize: '14px' }}
-                    >
+                    <div className="bench-kpi-label">Session Assessment ID</div>
+                    <div data-testid="detail-assessment-id" className="bench-mono">
                       {selectedDetail.id}
                     </div>
                   </div>
-                  <span style={SUPABASE_COMPONENTS.pillTagGreen}>
+                  <span className="bench-pill" data-tone={decisionTone(selectedDetail.decision)}>
+                    {/* unslop-anything-ignore template-punctuation */}
                     {selectedDetail.decision.toUpperCase()} · band={selectedDetail.band} · score=
                     {selectedDetail.score.toFixed(3)}
                   </span>
                 </div>
 
-                <div className="admin-inspector-line">
-                  Action: <code>{selectedDetail.action}</code> · Device:{' '}
-                  <code>{selectedDetail.device_class ?? 'desktop'}</code> · Latency:{' '}
+                <div>
+                  Action: <code>{selectedDetail.action}</code> | Device:{' '}
+                  <code>{selectedDetail.device_class ?? 'desktop'}</code> | Latency:{' '}
                   <code>{selectedDetail.latency_ms?.toFixed(2) ?? '0.00'} ms</code>
                 </div>
 
                 <div>
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    Rules Fired ({selectedDetail.rules_fired.length}):
+                  <div className="bench-kpi-label">
+                    Rules Fired ({selectedDetail.rules_fired.length})
                   </div>
-                  <div
-                    data-testid="detail-rules-fired"
-                    style={{
-                      fontFamily: SUPABASE_FONTS.mono,
-                      fontSize: '12px',
-                      color: 'var(--foreground)',
-                    }}
-                  >
+                  <div data-testid="detail-rules-fired" className="bench-mono">
                     {selectedDetail.rules_fired.length > 0
                       ? selectedDetail.rules_fired.join(', ')
                       : 'None (all environment & integrity checks passed)'}
@@ -886,22 +640,13 @@ export function AdminDashboardPage({
                 </div>
 
                 <div>
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      marginBottom: '4px',
-                    }}
-                  >
-                    Top Contributing Derived Features (no raw traces):
+                  <div className="bench-kpi-label">
+                    Top Contributing Derived Features (no raw traces)
                   </div>
                   <ul
                     data-testid="detail-top-features"
-                    style={{
-                      margin: 0,
-                      paddingLeft: '18px',
-                      fontFamily: SUPABASE_FONTS.mono,
-                      fontSize: '12px',
-                    }}
+                    className="bench-mono"
+                    style={{ margin: '4px 0 0', paddingLeft: '18px' }}
                   >
                     {selectedDetail.top_contributing_features.length === 0 ? (
                       <li>No behavioural feature factors recorded</li>
@@ -919,28 +664,16 @@ export function AdminDashboardPage({
                 </div>
 
                 {selectedDetail.challenges[0] && (
-                  <div style={{ fontSize: '12px', fontFamily: SUPABASE_FONTS.mono }}>
+                  <div className="bench-mono">
                     Step-up challenge: {selectedDetail.challenges[0].type} (outcome:{' '}
                     {selectedDetail.challenges[0].outcome ?? 'pending'})
                   </div>
                 )}
 
                 {/* Per-Modality Score Breakdown */}
-                <div
-                  data-testid="detail-sub-scores"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
-                    gap: '8px',
-                    paddingTop: '8px',
-                    borderTop: `1px solid ${SUPABASE_COLORS.inkSecondary}`,
-                  }}
-                >
+                <div data-testid="detail-sub-scores" className="bench-subscore-grid">
                   {[
-                    {
-                      label: 'Final Verdict Score',
-                      val: selectedDetail.score,
-                    },
+                    { label: 'Final Verdict Score', val: selectedDetail.score },
                     {
                       label: 'Mouse ML Score',
                       val: selectedDetail.sub_scores?.mouse_score ?? null,
@@ -954,44 +687,21 @@ export function AdminDashboardPage({
                       val: selectedDetail.sub_scores?.rule_score ?? null,
                     },
                   ].map((sc) => (
-                    <div
-                      key={sc.label}
-                      style={{
-                        padding: '8px 10px',
-                        borderRadius: SUPABASE_RADII.sm,
-                        backgroundColor: 'var(--card)',
-                        border: '1px solid var(--border)',
-                      }}
-                    >
-                      <div className="admin-muted-label">{sc.label}</div>
-                      <div
-                        style={{
-                          fontFamily: SUPABASE_FONTS.mono,
-                          fontSize: '15px',
-                          fontWeight: 600,
-                          marginTop: '2px',
-                        }}
-                      >
-                        {sc.val !== null && sc.val !== undefined ? Number(sc.val).toFixed(3) : '—'}
+                    <div key={sc.label} className="bench-stat-cell">
+                      <div className="bench-kpi-label">{sc.label}</div>
+                      <div className="bench-stat-cell-val">
+                        {sc.val !== null && sc.val !== undefined ? Number(sc.val).toFixed(3) : '-'}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '8px',
-                    flexWrap: 'wrap',
-                    paddingTop: '8px',
-                    borderTop: `1px solid ${SUPABASE_COLORS.inkSecondary}`,
-                  }}
-                >
+                <div className="bench-auth-controls">
                   <button
                     type="button"
                     data-testid="mark-fp-btn"
                     onClick={() => void handleMarkFeedback(selectedDetail.id, 'fp')}
-                    style={SUPABASE_COMPONENTS.buttonPrimaryGreen}
+                    className="bench-btn-primary"
                   >
                     Mark False Positive (FP)
                   </button>
@@ -999,7 +709,7 @@ export function AdminDashboardPage({
                     type="button"
                     data-testid="mark-fn-btn"
                     onClick={() => void handleMarkFeedback(selectedDetail.id, 'fn')}
-                    style={SUPABASE_COMPONENTS.buttonSecondaryOutline}
+                    className="bench-btn-secondary"
                   >
                     Mark False Negative (FN)
                   </button>
@@ -1008,74 +718,39 @@ export function AdminDashboardPage({
                       type="button"
                       data-testid="clear-feedback-btn"
                       onClick={() => void handleMarkFeedback(selectedDetail.id, null)}
-                      style={SUPABASE_COMPONENTS.buttonSecondaryOutline}
+                      className="bench-btn-secondary"
                     >
                       Clear Feedback
                     </button>
                   )}
                 </div>
-              </div>
+              </>
             ) : (
-              <div className="admin-inspector-empty">
-                Select an assessment row to inspect derived features and rule evaluations.
-              </div>
+              <div>Select an assessment row to inspect derived features and rule evaluations.</div>
             )}
           </div>
         </div>
 
-        {/* DETAILED USER MOUSE & KEYBOARD KINEMATICS + 13-RULE INSPECTOR */}
+        {/* DETAILED USER MOUSE & KEYBOARD KINEMATICS + 13-RULE CHECKLIST */}
         {selectedDetail && (
-          <div
-            data-testid="kinematics-deep-inspector"
-            style={{
-              marginTop: '20px',
-              paddingTop: '20px',
-              borderTop: `1px solid ${SUPABASE_COLORS.hairline}`,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
+          <div data-testid="kinematics-deep-inspector" className="bench-kinematics-wrap">
             <div>
-              <h4 style={{ ...SUPABASE_TYPOGRAPHY.headingMd, margin: 0 }}>
-                Detailed Per-User Mouse & Keyboard Kinematics + 13-Rule Checklist
+              <h4 className="bench-section-title">
+                Per-Session Mouse &amp; Keyboard Kinematics + 13-Rule Checklist
               </h4>
-              <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '4px 0 0' }}>
-                Real-time biomechanical and timing telemetry extracted for session{' '}
-                <code>{selectedDetail.id.slice(0, 8)}</code>. Only mathematical kinematics and key
-                classes are computed — typed characters are never collected.
+              <p className="bench-section-caption">
+                Derived biomechanical and timing statistics for session{' '}
+                <code>{selectedDetail.id.slice(0, 8)}</code>. Only mathematical aggregates and
+                coarse key classes are computed; typed characters are never collected.
               </p>
             </div>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-                gap: '16px',
-              }}
-            >
+            <div className="bench-two-col">
               {/* Mouse Kinematics Card */}
-              <div
-                data-testid="detail-mouse-kinematics"
-                style={{
-                  padding: '16px',
-                  borderRadius: SUPABASE_RADII.md,
-                  backgroundColor: SUPABASE_COLORS.canvasSoft,
-                  border: `1px solid ${SUPABASE_COLORS.hairline}`,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: '10px',
-                  }}
-                >
-                  <strong style={{ fontSize: '15px', color: SUPABASE_COLORS.ink }}>
-                    Mouse Trajectory Kinematics (120 features)
-                  </strong>
-                  <span style={SUPABASE_COMPONENTS.pillTagSoft}>
+              <div data-testid="detail-mouse-kinematics" className="bench-subpanel">
+                <div className="bench-section-head" style={{ marginBottom: 0 }}>
+                  <strong>Mouse Trajectory Kinematics (120 features)</strong>
+                  <span className="bench-pill">
                     score:{' '}
                     {selectedDetail.sub_scores?.mouse_score !== null &&
                     selectedDetail.sub_scores?.mouse_score !== undefined
@@ -1097,20 +772,20 @@ export function AdminDashboardPage({
                   const entries = Object.entries(mk);
                   if (entries.length === 0) {
                     return (
-                      <div style={{ fontSize: '13px', color: SUPABASE_COLORS.inkMute }}>
+                      <div className="bench-section-caption">
                         No mouse movement recorded in this session (keyboard-only or direct API
                         request).
                       </div>
                     );
                   }
                   const fmt = (key: string, unit = ''): string =>
-                    mk[key] !== undefined ? `${Number(mk[key]).toFixed(3)}${unit}` : '—';
+                    mk[key] !== undefined ? `${Number(mk[key]).toFixed(3)}${unit}` : '-';
                   const highlights = [
                     { label: 'Path Straightness (0-1)', value: fmt('straightness_mean') },
                     { label: 'Mean Speed', value: fmt('speed_mean_mean', ' px/s') },
                     { label: 'Peak Speed', value: fmt('speed_max_max', ' px/s') },
                     { label: 'Speed Std Dev', value: fmt('speed_std_mean', ' px/s') },
-                    { label: 'Mean Acceleration', value: fmt('acc_mean_mean', ' px/s²') },
+                    { label: 'Mean Acceleration', value: fmt('acc_mean_mean', ' px/s2') },
                     { label: 'Jerk Smoothness', value: fmt('jerk_mean_abs_mean') },
                     { label: 'Path Curvature', value: fmt('curvature_mean_abs_mean') },
                     { label: 'Direction Changes', value: fmt('n_direction_changes_mean') },
@@ -1120,95 +795,33 @@ export function AdminDashboardPage({
                     { label: 'Window Points', value: fmt('window_n_points') },
                   ];
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                          gap: '8px',
-                        }}
-                      >
+                    <>
+                      <div className="bench-highlight-grid">
                         {highlights.map((h) => (
-                          <div
-                            key={h.label}
-                            style={{
-                              padding: '8px',
-                              borderRadius: SUPABASE_RADII.xs,
-                              backgroundColor: SUPABASE_COLORS.canvas,
-                              border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-                            }}
-                          >
-                            <div style={{ fontSize: '11px', color: SUPABASE_COLORS.inkMute }}>
-                              {h.label}
-                            </div>
-                            <div
-                              style={{
-                                fontFamily: SUPABASE_FONTS.mono,
-                                fontSize: '13px',
-                                fontWeight: 600,
-                                color: SUPABASE_COLORS.ink,
-                                marginTop: '2px',
-                              }}
-                            >
-                              {h.value}
-                            </div>
+                          <div key={h.label} className="bench-stat-cell">
+                            <div className="bench-kpi-label">{h.label}</div>
+                            <div className="bench-stat-cell-val">{h.value}</div>
                           </div>
                         ))}
                       </div>
-                      <div
-                        style={{
-                          maxHeight: '160px',
-                          overflowY: 'auto',
-                          border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-                          borderRadius: SUPABASE_RADII.xs,
-                          backgroundColor: SUPABASE_COLORS.canvas,
-                          padding: '8px',
-                          fontFamily: SUPABASE_FONTS.mono,
-                          fontSize: '12px',
-                        }}
-                      >
+                      <div className="bench-raw-scroll">
                         {entries.map(([k, v]) => (
-                          <div
-                            key={k}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              padding: '2px 0',
-                              borderBottom: `1px solid ${SUPABASE_COLORS.hairlineCool2}`,
-                            }}
-                          >
+                          <div key={k} className="bench-raw-row">
                             <span>{k}</span>
                             <strong>{Number(v).toFixed(4)}</strong>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </>
                   );
                 })()}
               </div>
 
               {/* Keyboard Kinematics Card */}
-              <div
-                data-testid="detail-keyboard-kinematics"
-                style={{
-                  padding: '16px',
-                  borderRadius: SUPABASE_RADII.md,
-                  backgroundColor: SUPABASE_COLORS.canvasSoft,
-                  border: `1px solid ${SUPABASE_COLORS.hairline}`,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: '10px',
-                  }}
-                >
-                  <strong style={{ fontSize: '15px', color: SUPABASE_COLORS.ink }}>
-                    Keyboard Timing Kinematics (31 features)
-                  </strong>
-                  <span style={SUPABASE_COMPONENTS.pillTagSoft}>
+              <div data-testid="detail-keyboard-kinematics" className="bench-subpanel">
+                <div className="bench-section-head" style={{ marginBottom: 0 }}>
+                  <strong>Keyboard Timing Kinematics (31 features)</strong>
+                  <span className="bench-pill">
                     score:{' '}
                     {selectedDetail.sub_scores?.keyboard_score !== null &&
                     selectedDetail.sub_scores?.keyboard_score !== undefined
@@ -1230,13 +843,13 @@ export function AdminDashboardPage({
                   const entries = Object.entries(kk);
                   if (entries.length === 0) {
                     return (
-                      <div style={{ fontSize: '13px', color: SUPABASE_COLORS.inkMute }}>
+                      <div className="bench-section-caption">
                         No keystroke timing recorded in this session (mouse-only or empty payload).
                       </div>
                     );
                   }
                   const fmt = (key: string, unit = ''): string =>
-                    kk[key] !== undefined ? `${Number(kk[key]).toFixed(3)}${unit}` : '—';
+                    kk[key] !== undefined ? `${Number(kk[key]).toFixed(3)}${unit}` : '-';
                   const highlights = [
                     { label: 'Key Count (n_keys)', value: fmt('n_keys') },
                     { label: 'Typing Speed', value: fmt('typing_speed_cps', ' keys/s') },
@@ -1252,69 +865,24 @@ export function AdminDashboardPage({
                     { label: 'Paste Events', value: fmt('paste_events') },
                   ];
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                          gap: '8px',
-                        }}
-                      >
+                    <>
+                      <div className="bench-highlight-grid">
                         {highlights.map((h) => (
-                          <div
-                            key={h.label}
-                            style={{
-                              padding: '8px',
-                              borderRadius: SUPABASE_RADII.xs,
-                              backgroundColor: SUPABASE_COLORS.canvas,
-                              border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-                            }}
-                          >
-                            <div style={{ fontSize: '11px', color: SUPABASE_COLORS.inkMute }}>
-                              {h.label}
-                            </div>
-                            <div
-                              style={{
-                                fontFamily: SUPABASE_FONTS.mono,
-                                fontSize: '13px',
-                                fontWeight: 600,
-                                color: SUPABASE_COLORS.ink,
-                                marginTop: '2px',
-                              }}
-                            >
-                              {h.value}
-                            </div>
+                          <div key={h.label} className="bench-stat-cell">
+                            <div className="bench-kpi-label">{h.label}</div>
+                            <div className="bench-stat-cell-val">{h.value}</div>
                           </div>
                         ))}
                       </div>
-                      <div
-                        style={{
-                          maxHeight: '160px',
-                          overflowY: 'auto',
-                          border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-                          borderRadius: SUPABASE_RADII.xs,
-                          backgroundColor: SUPABASE_COLORS.canvas,
-                          padding: '8px',
-                          fontFamily: SUPABASE_FONTS.mono,
-                          fontSize: '12px',
-                        }}
-                      >
+                      <div className="bench-raw-scroll">
                         {entries.map(([k, v]) => (
-                          <div
-                            key={k}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              padding: '2px 0',
-                              borderBottom: `1px solid ${SUPABASE_COLORS.hairlineCool2}`,
-                            }}
-                          >
+                          <div key={k} className="bench-raw-row">
                             <span>{k}</span>
                             <strong>{Number(v).toFixed(4)}</strong>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </>
                   );
                 })()}
               </div>
@@ -1322,70 +890,18 @@ export function AdminDashboardPage({
 
             {/* 13-Rule Deterministic Checklist */}
             {selectedDetail.rules_checklist && selectedDetail.rules_checklist.length > 0 && (
-              <div
-                data-testid="detail-rules-checklist"
-                style={{
-                  padding: '16px',
-                  borderRadius: SUPABASE_RADII.md,
-                  backgroundColor: SUPABASE_COLORS.canvasSoft,
-                  border: `1px solid ${SUPABASE_COLORS.hairline}`,
-                }}
-              >
-                <strong
-                  style={{
-                    display: 'block',
-                    fontSize: '15px',
-                    color: SUPABASE_COLORS.ink,
-                    marginBottom: '10px',
-                  }}
-                >
-                  13 Deterministic Browser-Environment Rules (R01–R13)
-                </strong>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                    gap: '8px',
-                  }}
-                >
+              <div data-testid="detail-rules-checklist" className="bench-subpanel">
+                <strong>13 Deterministic Browser-Environment Rules (R01 to R13)</strong>
+                <div className="bench-rules-grid">
                   {selectedDetail.rules_checklist.map((r) => (
-                    <div
-                      key={r.id}
-                      style={{
-                        padding: '8px 10px',
-                        borderRadius: SUPABASE_RADII.xs,
-                        backgroundColor: SUPABASE_COLORS.canvas,
-                        border: `1px solid ${
-                          r.fired ? SUPABASE_COLORS.accentCrimson : SUPABASE_COLORS.hairlineCool
-                        }`,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '8px',
-                        fontSize: '12px',
-                      }}
-                    >
+                    <div key={r.id} className="bench-rule-cell" data-fired={r.fired}>
                       <div>
-                        <div style={{ fontFamily: SUPABASE_FONTS.mono, fontWeight: 600 }}>
-                          {r.id} (w={r.weight.toFixed(2)})
+                        <div className="bench-mono">
+                          <strong>{r.id}</strong> (w={r.weight.toFixed(2)})
                         </div>
-                        <div style={{ color: SUPABASE_COLORS.inkMute, fontSize: '11px' }}>
-                          {r.description}
-                        </div>
+                        <div className="bench-section-caption">{r.description}</div>
                       </div>
-                      <span
-                        style={
-                          r.fired
-                            ? {
-                                ...SUPABASE_COMPONENTS.pillTagSoft,
-                                backgroundColor: '#fef2f2',
-                                color: '#b91c1c',
-                                border: '1px solid #ef4444',
-                                fontWeight: 700,
-                              }
-                            : SUPABASE_COMPONENTS.pillTagGreen
-                        }
-                      >
+                      <span className="bench-pill" data-tone={r.fired ? 'deny' : 'allow'}>
                         {r.fired ? 'FIRED' : 'PASS'}
                       </span>
                     </div>
@@ -1397,24 +913,29 @@ export function AdminDashboardPage({
         )}
       </section>
 
-      {/* 4. SIMULATOR RESULTS PER TIER */}
+      {/* 4. BOT SIMULATOR RESULTS PER TIER */}
       <section
         aria-labelledby="view-sim-results-heading"
         data-testid="dashboard-sim-results"
+        className="bench-panel"
         style={{
-          ...SUPABASE_COMPONENTS.cardFeatureLight,
           display: activeAdminTab === 'all' || activeAdminTab === 'analytics' ? 'block' : 'none',
         }}
       >
-        <h3 id="view-sim-results-heading" style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}>
-          4. Bot Simulator Results per Tier (<code>sim_runs.jsonl</code>)
-        </h3>
-        <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '4px 0 16px' }}>
-          {simResults.disclaimer} Total recorded sessions: <strong>{simResults.total_runs}</strong>.
-        </p>
+        <div className="bench-section-head">
+          <div>
+            <h3 id="view-sim-results-heading" className="bench-section-title">
+              4. Bot Simulator Results per Tier (<code>sim_runs.jsonl</code>)
+            </h3>
+            <p className="bench-section-caption">
+              {simResults.disclaimer} Total recorded sessions:{' '}
+              <strong>{simResults.total_runs}</strong>.
+            </p>
+          </div>
+        </div>
 
         {passiveSimTiers.length > 0 && (
-          <ResponsiveContainer height={220}>
+          <ResponsiveContainer height={224}>
             <BarChart
               data={passiveSimTiers as unknown as ReadonlyArray<Record<string, unknown>>}
               ariaLabel="Simulator outcomes by bot tier in passive mode"
@@ -1424,168 +945,112 @@ export function AdminDashboardPage({
               <XAxis dataKey="tier" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="allowed" name="Allowed" stackId="sim" fill={SUPABASE_COLORS.primary} />
+              <Bar
+                dataKey="allowed"
+                name="Allowed"
+                stackId="sim"
+                fill="var(--status-allow-chart)"
+              />
               <Bar
                 dataKey="challenged"
                 name="Challenged"
                 stackId="sim"
-                fill={SUPABASE_COLORS.accentYellow}
+                fill="var(--status-challenge-chart)"
               />
-              <Bar
-                dataKey="denied"
-                name="Denied"
-                stackId="sim"
-                fill={SUPABASE_COLORS.accentCrimson}
-              />
+              <Bar dataKey="denied" name="Denied" stackId="sim" fill="var(--status-deny-chart)" />
               <Bar
                 dataKey="blocked_at_api"
                 name="Blocked at API (401)"
                 stackId="sim"
-                fill={SUPABASE_COLORS.accentViolet}
+                fill="var(--status-blocked-chart)"
               />
             </BarChart>
           </ResponsiveContainer>
         )}
 
-        <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-          <table
-            data-testid="sim-results-table"
-            style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}
-          >
+        <div className="bench-table-scroll" style={{ marginTop: '16px' }}>
+          <table data-testid="sim-results-table" className="bench-table">
             <thead>
-              <tr
-                style={{
-                  borderBottom: `1px solid ${SUPABASE_COLORS.hairline}`,
-                  textAlign: 'left',
-                  color: SUPABASE_COLORS.inkMute,
-                }}
-              >
-                <th scope="col" style={{ padding: '8px' }}>
-                  Mode
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Tier
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Total
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Allowed
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Challenged
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Denied
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Blocked at API
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Caught Rate
-                </th>
-                <th scope="col" style={{ padding: '8px' }}>
-                  Mean Latency
-                </th>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">Tier</th>
+                <th scope="col">Total</th>
+                <th scope="col">Allowed</th>
+                <th scope="col">Challenged</th>
+                <th scope="col">Denied</th>
+                <th scope="col">Blocked at API</th>
+                <th scope="col">Caught Rate</th>
+                <th scope="col">Mean Latency</th>
               </tr>
             </thead>
             <tbody>
-              {simResults.tiers.map((row) => (
-                <tr
-                  key={`${row.protection_mode}-${row.tier}`}
-                  style={{ borderBottom: `1px solid ${SUPABASE_COLORS.hairlineCool}` }}
-                >
-                  <td style={{ padding: '8px', fontFamily: SUPABASE_FONTS.mono }}>
-                    {row.protection_mode}
-                  </td>
-                  <td style={{ padding: '8px', fontFamily: SUPABASE_FONTS.mono }}>{row.tier}</td>
-                  <td style={{ padding: '8px' }}>{row.total}</td>
-                  <td style={{ padding: '8px' }}>{row.allowed}</td>
-                  <td style={{ padding: '8px' }}>{row.challenged}</td>
-                  <td style={{ padding: '8px' }}>{row.denied}</td>
-                  <td style={{ padding: '8px' }}>{row.blocked_at_api}</td>
-                  <td style={{ padding: '8px', fontFamily: SUPABASE_FONTS.mono }}>
-                    {(row.caught_rate * 100).toFixed(1)}%
-                  </td>
-                  <td style={{ padding: '8px', fontFamily: SUPABASE_FONTS.mono }}>
-                    {row.mean_latency_ms.toFixed(2)} ms
+              {simResults.tiers.length === 0 ? (
+                <tr>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '16px 10px' }}>
+                    No simulator runs recorded yet in results/system/sim_runs.jsonl.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                simResults.tiers.map((row) => (
+                  <tr key={`${row.protection_mode}-${row.tier}`}>
+                    <td className="bench-mono">{row.protection_mode}</td>
+                    <td className="bench-mono">{row.tier}</td>
+                    <td className="bench-mono">{row.total}</td>
+                    <td className="bench-mono">{row.allowed}</td>
+                    <td className="bench-mono">{row.challenged}</td>
+                    <td className="bench-mono">{row.denied}</td>
+                    <td className="bench-mono">{row.blocked_at_api}</td>
+                    <td className="bench-mono">{(row.caught_rate * 100).toFixed(1)}%</td>
+                    <td className="bench-mono">{row.mean_latency_ms.toFixed(2)} ms</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </section>
 
-      {/* 5. FEEDBACK QUEUE & 6. PRIVACY PANEL (2-column grid) */}
+      {/* 5. FEEDBACK QUEUE & 6. PRIVACY PANEL */}
       <div
+        className="bench-two-col"
         style={{
           display: activeAdminTab === 'integration' ? 'none' : 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: '20px',
         }}
       >
-        {/* 5. Feedback Queue */}
         <section
           aria-labelledby="view-feedback-heading"
           data-testid="dashboard-feedback"
-          style={SUPABASE_COMPONENTS.cardFeatureLight}
+          className="bench-panel"
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 id="view-feedback-heading" style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}>
+          <div className="bench-section-head">
+            <h3 id="view-feedback-heading" className="bench-section-title">
               5. Analyst Feedback Queue
             </h3>
-            <span style={SUPABASE_COMPONENTS.pillTagSoft}>
-              FP: {feedbackData.fp_count} · FN: {feedbackData.fn_count}
+            <span className="bench-pill">
+              FP: {feedbackData.fp_count} | FN: {feedbackData.fn_count}
             </span>
           </div>
-          <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '6px 0 12px' }}>
+          <p className="bench-section-caption" style={{ marginBottom: '14px' }}>
             {feedbackData.note} (<code>{feedbackData.training_policy}</code>)
           </p>
 
           {feedbackData.items.length === 0 ? (
-            <div style={{ ...SUPABASE_TYPOGRAPHY.caption, padding: '12px 0' }}>
+            <div className="bench-section-caption">
               No assessments currently marked as FP or FN. Select a session above to flag it.
             </div>
           ) : (
-            <ul
-              data-testid="feedback-queue-list"
-              style={{
-                listStyle: 'none',
-                margin: 0,
-                padding: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-              }}
-            >
+            <ul data-testid="feedback-queue-list" className="bench-feedback-list">
               {feedbackData.items.map((item) => (
-                <li
-                  key={item.id}
-                  style={{
-                    padding: '10px 12px',
-                    borderRadius: SUPABASE_RADII.sm,
-                    border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-                    backgroundColor: SUPABASE_COLORS.canvasSoft,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontSize: '13px',
-                  }}
-                >
+                <li key={item.id} className="bench-feedback-item">
                   <div>
-                    <code style={{ fontFamily: SUPABASE_FONTS.mono }}>{item.id.slice(0, 10)}</code>{' '}
-                    · <strong>{item.feedback?.toUpperCase()}</strong> ({item.decision}, score=
+                    <code>{item.id.slice(0, 10)}</code> |{' '}
+                    <strong>{item.feedback?.toUpperCase()}</strong> ({item.decision}, score=
                     {item.score.toFixed(2)})
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleMarkFeedback(item.id, null)}
-                    style={{
-                      ...SUPABASE_COMPONENTS.buttonSecondaryOutline,
-                      padding: '4px 10px',
-                      fontSize: '12px',
-                    }}
+                    className="bench-btn-secondary"
                   >
                     Clear
                   </button>
@@ -1595,101 +1060,50 @@ export function AdminDashboardPage({
           )}
         </section>
 
-        {/* 6. Privacy Panel */}
         <section
           aria-labelledby="view-privacy-heading"
           data-testid="dashboard-privacy"
-          style={SUPABASE_COMPONENTS.cardFeatureLight}
+          className="bench-panel"
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '8px',
-            }}
-          >
-            <h3 id="view-privacy-heading" style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}>
-              6. Privacy & Retention Enforcement
+          <div className="bench-section-head">
+            <h3 id="view-privacy-heading" className="bench-section-title">
+              6. Privacy &amp; Retention Enforcement
             </h3>
             <button
               type="button"
               data-testid="run-purge-btn"
               onClick={() => void handlePurgeNow()}
-              style={SUPABASE_COMPONENTS.buttonPrimaryGreen}
+              className="bench-btn-primary"
             >
               Run Retention Purge
             </button>
           </div>
 
-          <div
-            style={{
-              marginTop: '12px',
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '10px',
-              fontSize: '13px',
-            }}
-          >
-            <div
-              style={{
-                padding: '10px',
-                borderRadius: SUPABASE_RADII.sm,
-                backgroundColor: SUPABASE_COLORS.canvasSoft,
-                border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-              }}
-            >
-              <div style={SUPABASE_TYPOGRAPHY.caption}>Feature Storage</div>
-              <div style={{ fontWeight: 500, marginTop: '2px' }} data-testid="privacy-feature-ttl">
+          <div className="bench-subscore-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <div className="bench-stat-cell">
+              <div className="bench-kpi-label">Feature Storage</div>
+              <div className="bench-stat-cell-val" data-testid="privacy-feature-ttl">
                 {privacyData.retention_settings.store_features_in_db ? 'Enabled' : 'Disabled'} (TTL:{' '}
                 {privacyData.retention_settings.feature_ttl_days}d)
               </div>
             </div>
-            <div
-              style={{
-                padding: '10px',
-                borderRadius: SUPABASE_RADII.sm,
-                backgroundColor: SUPABASE_COLORS.canvasSoft,
-                border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-              }}
-            >
-              <div style={SUPABASE_TYPOGRAPHY.caption}>Assessment Retention</div>
-              <div style={{ fontWeight: 500, marginTop: '2px' }}>
+            <div className="bench-stat-cell">
+              <div className="bench-kpi-label">Assessment Retention</div>
+              <div className="bench-stat-cell-val">
                 TTL: {privacyData.retention_settings.assessment_ttl_days}d
               </div>
             </div>
-            <div
-              style={{
-                padding: '10px',
-                borderRadius: SUPABASE_RADII.sm,
-                backgroundColor: SUPABASE_COLORS.canvasSoft,
-                border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-              }}
-            >
-              <div style={SUPABASE_TYPOGRAPHY.caption}>Record Counts</div>
-              <div
-                style={{ fontFamily: SUPABASE_FONTS.mono, fontSize: '12px', marginTop: '2px' }}
-                data-testid="privacy-record-counts"
-              >
+            <div className="bench-stat-cell">
+              <div className="bench-kpi-label">Record Counts</div>
+              <div className="bench-mono" data-testid="privacy-record-counts">
                 Assessments: {privacyData.record_counts.total_assessments} (features:{' '}
-                {privacyData.record_counts.assessments_with_features}) · Challenges:{' '}
+                {privacyData.record_counts.assessments_with_features}) | Challenges:{' '}
                 {privacyData.record_counts.total_challenges}
               </div>
             </div>
-            <div
-              style={{
-                padding: '10px',
-                borderRadius: SUPABASE_RADII.sm,
-                backgroundColor: SUPABASE_COLORS.canvasSoft,
-                border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-              }}
-            >
-              <div style={SUPABASE_TYPOGRAPHY.caption}>Last Purge</div>
-              <div
-                style={{ fontFamily: SUPABASE_FONTS.mono, fontSize: '12px', marginTop: '2px' }}
-                data-testid="privacy-last-purge"
-              >
+            <div className="bench-stat-cell">
+              <div className="bench-kpi-label">Last Purge</div>
+              <div className="bench-mono" data-testid="privacy-last-purge">
                 {privacyData.last_purge.last_purge_at
                   ? `${privacyData.last_purge.last_purge_at.slice(0, 19)}Z (${privacyData.last_purge.features_purged}F/${privacyData.last_purge.assessments_purged}A)`
                   : 'Not yet run'}
@@ -1697,15 +1111,7 @@ export function AdminDashboardPage({
             </div>
           </div>
 
-          <ul
-            style={{
-              margin: '12px 0 0',
-              paddingLeft: '18px',
-              fontSize: '12px',
-              color: SUPABASE_COLORS.inkMute,
-              lineHeight: 1.5,
-            }}
-          >
+          <ul className="bench-section-caption" style={{ margin: '12px 0 0', paddingLeft: '18px' }}>
             {privacyData.guarantees.map((g) => (
               <li key={g}>{g}</li>
             ))}
@@ -1713,50 +1119,28 @@ export function AdminDashboardPage({
         </section>
       </div>
 
-      {/* 7. PLUG-AND-PLAY WEBSITE INTEGRATION GUIDE */}
+      {/* 7. PLUG-AND-PLAY WEBSITE INTEGRATION REFERENCE */}
       <section
         aria-labelledby="view-integration-heading"
         data-testid="dashboard-integration-guide"
+        className="bench-panel"
         style={{
-          ...SUPABASE_COMPONENTS.cardFeatureLight,
           display: activeAdminTab === 'all' || activeAdminTab === 'integration' ? 'block' : 'none',
         }}
       >
-        <h3 id="view-integration-heading" style={{ ...SUPABASE_TYPOGRAPHY.headingLg, margin: 0 }}>
-          7. Plug-and-Play Website Integration Guide (Any Website in 3 Steps)
+        <h3 id="view-integration-heading" className="bench-section-title">
+          7. SDK Integration Reference (Any Web Application in 3 Steps)
         </h3>
-        <p style={{ ...SUPABASE_TYPOGRAPHY.caption, margin: '6px 0 12px' }}>
-          Passive BotGuard is completely decoupled from the mock portal. Any website owner can
-          protect their own login, registration, or checkout forms in 3 steps and monitor all
-          traffic in this central console. Full guide: <code>docs/integration_guide.md</code>.
+        <p className="bench-section-caption" style={{ marginBottom: '14px' }}>
+          Passive BotGuard is decoupled from the demonstration portal. Protect any login, enrolment,
+          or directory form in three steps and inspect assessments in this bench. Full
+          documentation: <code>docs/integration_guide.md</code>.
         </p>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '16px',
-          }}
-        >
-          <div
-            style={{
-              padding: '14px',
-              borderRadius: SUPABASE_RADII.sm,
-              backgroundColor: SUPABASE_COLORS.canvasSoft,
-              border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-            }}
-          >
-            <strong style={{ fontSize: '14px' }}>Step 1 & 2 — Frontend Browser SDK</strong>
-            <pre
-              className="admin-code-block"
-              style={{
-                margin: '8px 0 0',
-                padding: '10px',
-                borderRadius: SUPABASE_RADII.xs,
-                fontFamily: SUPABASE_FONTS.mono,
-                fontSize: '12px',
-                overflowX: 'auto',
-              }}
-            >{`import { BotGuard } from '@botguard/sdk';
+
+        <div className="bench-two-col">
+          <div className="bench-subpanel">
+            <strong>Steps 1 &amp; 2: Frontend Browser SDK</strong>
+            <pre className="bench-code-pre">{`import { BotGuard } from '@botguard/sdk';
 
 // 1. Start passive collection on page load
 BotGuard.start({ endpoint: 'http://127.0.0.1:8000' });
@@ -1767,26 +1151,9 @@ if (res.decision === 'allow') {
   // Send res.token in X-Human-Token header
 }`}</pre>
           </div>
-          <div
-            style={{
-              padding: '14px',
-              borderRadius: SUPABASE_RADII.sm,
-              backgroundColor: SUPABASE_COLORS.canvasSoft,
-              border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-            }}
-          >
-            <strong style={{ fontSize: '14px' }}>Step 3 — Your Backend Token Verification</strong>
-            <pre
-              className="admin-code-block"
-              style={{
-                margin: '8px 0 0',
-                padding: '10px',
-                borderRadius: SUPABASE_RADII.xs,
-                fontFamily: SUPABASE_FONTS.mono,
-                fontSize: '12px',
-                overflowX: 'auto',
-              }}
-            >{`POST http://127.0.0.1:8000/v1/token/verify
+          <div className="bench-subpanel">
+            <strong>Step 3: Backend Token Verification</strong>
+            <pre className="bench-code-pre">{`POST http://127.0.0.1:8000/v1/token/verify
 Content-Type: application/json
 
 {

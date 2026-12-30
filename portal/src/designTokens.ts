@@ -1,61 +1,144 @@
 /**
- * Design tokens and component style primitives derived from `supabase/DESIGN.md` (Phase 9, P9-02).
+ * Design tokens for Option 1: "Civic Ledger & Telemetry Bench".
  *
- * Key rules from `supabase/DESIGN.md`:
- * - Single emerald primary (`#3ecf8e`) as the signature chromatic CTA and indicator;
- *   text on primary is near-black (`#171717`), NEVER white.
- * - Pure white (`#ffffff`) canvas with calibrated greyscale hierarchy (`#ededed`..`#171717`).
- * - Deep near-black (`#1c1c1c`, `canvas-night`) for code blocks, featured telemetry cards,
- *   and composited dark inspector panes.
- * - Weight 500 across display/headings with tight negative letter-spacing; weight 400 body;
- *   system monospace (`ui-monospace`) for code/telemetry snippets.
- * - Tight `6px` (`rounded.sm`) button and input radii (never pill-shaped buttons);
- *   `12px` (`rounded.lg`) card radii with `1px solid #dfdfdf` hairlines.
+ * Implements a three-layer token contract:
+ *  - Civic Ledger (`portal/`): warm mineral paper + Newsreader display serif + mineral spruce CTA.
+ *  - Telemetry Bench (`dashboard/`): cool graphite panels + Plus Jakarta Sans + JetBrains Mono.
+ *  - Semantic status palette: restrained emerald (`allow`), warm ochre (`challenge`),
+ *    and muted oxide crimson (`deny`).
+ *
+ * Backward-compatible `SUPABASE_*` exports are preserved for `dashboard/index.ts` consumers.
  */
 import type { CSSProperties } from 'react';
 
+export const CIVIC_LEDGER_PALETTE = {
+  light: {
+    canvas: '#f6f6f3',
+    surface: '#ffffff',
+    well: '#ecece7',
+    border: '#d5d6cf',
+    borderStrong: '#b5b8ae',
+    ink: '#141817',
+    inkSecondary: '#2a302e',
+    inkMuted: '#525856',
+    cta: '#0f4c3a',
+    ctaHover: '#0a382a',
+    ctaForeground: '#ffffff',
+    ring: '#0f6e52',
+  },
+  dark: {
+    canvas: '#111514',
+    surface: '#181e1c',
+    well: '#202825',
+    border: '#2e3835',
+    borderStrong: '#43524d',
+    ink: '#eef1ef',
+    inkSecondary: '#d4dcd8',
+    inkMuted: '#a3ada9',
+    cta: '#34b38a',
+    ctaHover: '#4bc69e',
+    ctaForeground: '#081c15',
+    ring: '#4bc69e',
+  },
+} as const;
+
+export const TELEMETRY_BENCH_PALETTE = {
+  light: {
+    canvas: '#f4f5f7',
+    panel: '#ffffff',
+    well: '#ebeef2',
+    border: '#d8dce3',
+    borderStrong: '#b9c0cc',
+    ink: '#11151c',
+    inkSecondary: '#252c38',
+    inkMuted: '#555e6d',
+    accent: '#1e293b',
+  },
+  dark: {
+    canvas: '#0d1015',
+    panel: '#141820',
+    well: '#1b202b',
+    border: '#283040',
+    borderStrong: '#3a465c',
+    ink: '#ebeef5',
+    inkSecondary: '#cbd3e1',
+    inkMuted: '#949fb1',
+    accent: '#e2e8f0',
+  },
+} as const;
+
+export const SEMANTIC_STATUS_PALETTE = {
+  allow: {
+    lightFg: '#0d7a52',
+    lightBg: '#e8f6f0',
+    lightBorder: '#9ed9c2',
+    darkFg: '#46c996',
+    darkBg: '#112920',
+    darkBorder: '#215440',
+    chartFill: '#18865e',
+  },
+  challenge: {
+    lightFg: '#9a5b06',
+    lightBg: '#fef5e6',
+    lightBorder: '#e9c483',
+    darkFg: '#f0b44c',
+    darkBg: '#2b200e',
+    darkBorder: '#5c4318',
+    chartFill: '#c97d12',
+  },
+  deny: {
+    lightFg: '#ac2432',
+    lightBg: '#fcecee',
+    lightBorder: '#e6a8af',
+    darkFg: '#f27481',
+    darkBg: '#2d1418',
+    darkBorder: '#5e262e',
+    chartFill: '#c23442',
+  },
+  blockedApi: {
+    chartFill: '#475569',
+  },
+} as const;
+
 export const SUPABASE_COLORS = {
-  primary: '#34d399',
-  primaryDeep: '#047857',
-  primaryText: '#065f46',
-  primarySoft: '#6ee7b7',
-  ink: '#0f172a',
-  inkSecondary: '#1e293b',
-  inkMute: '#475569',
-  inkMute2: '#cbd5e1',
-  inkFaint: '#e2e8f0',
-  onPrimary: '#0f172a',
-  onDark: '#ffffff',
+  primary: '#18865e',
+  primaryDeep: '#0f4c3a',
+  primaryText: '#0d7a52',
+  primarySoft: '#9ed9c2',
+  ink: '#11151c',
+  inkSecondary: '#252c38',
+  inkMute: '#555e6d',
+  inkMute2: '#949fb1',
+  inkFaint: '#d8dce3',
+  onPrimary: '#ffffff',
+  onDark: '#ebeef5',
   canvas: '#ffffff',
-  canvasSoft: '#f8fafc',
-  canvasNight: '#0f172a',
-  canvasNightSoft: '#1e293b',
-  hairline: '#cbd5e1',
-  hairlineStrong: '#94a3b8',
-  hairlineCool: '#e2e8f0',
-  hairlineCool2: '#f1f5f9',
-  hairlineCool3: '#cbd5e1',
-  accentPurple: '#4f46e5',
-  accentViolet: '#4338ca',
-  accentPurpleSoft: '#e0e7ff',
-  accentYellow: '#f59e0b',
-  accentTomato: '#dc2626',
-  accentPink: '#be185d',
-  accentIndigo: '#4f46e5',
-  accentCrimson: '#b91c1c',
+  canvasSoft: '#f4f5f7',
+  canvasNight: '#141820',
+  canvasNightSoft: '#1b202b',
+  hairline: '#d8dce3',
+  hairlineStrong: '#b9c0cc',
+  hairlineCool: '#e3e7ed',
+  hairlineCool2: '#ebeef2',
+  hairlineCool3: '#d8dce3',
+  accentYellow: '#c97d12',
+  accentTomato: '#c23442',
+  accentSlate: '#475569',
+  accentCrimson: '#ac2432',
 } as const;
 
 export const SUPABASE_FONTS = {
-  sans: "Circular, 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif",
-  mono: "ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', monospace",
+  display: "'Newsreader', Georgia, Cambria, 'Times New Roman', serif",
+  sans: "'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif",
+  mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
 } as const;
 
 export const SUPABASE_RADII = {
   xs: '4px',
   sm: '6px',
   md: '8px',
-  lg: '12px',
-  xl: '16px',
+  lg: '10px',
+  xl: '14px',
   full: '9999px',
 } as const;
 
@@ -73,82 +156,73 @@ export const SUPABASE_SPACING = {
 export const SUPABASE_TYPOGRAPHY: Record<string, CSSProperties> = {
   displayLg: {
     fontFamily: SUPABASE_FONTS.sans,
-    fontSize: '36px',
-    fontWeight: 500,
+    fontSize: '30px',
+    fontWeight: 600,
     lineHeight: 1.15,
-    letterSpacing: '-0.72px',
-    color: SUPABASE_COLORS.ink,
+    letterSpacing: '-0.025em',
+    fontVariantNumeric: 'tabular-nums',
   },
   displayMd: {
     fontFamily: SUPABASE_FONTS.sans,
-    fontSize: '28px',
-    fontWeight: 500,
-    lineHeight: 1.2,
-    letterSpacing: '-0.42px',
-    color: SUPABASE_COLORS.ink,
+    fontSize: '22px',
+    fontWeight: 600,
+    lineHeight: 1.25,
+    letterSpacing: '-0.02em',
   },
   headingLg: {
     fontFamily: SUPABASE_FONTS.sans,
-    fontSize: '22px',
-    fontWeight: 500,
-    lineHeight: 1.2,
-    letterSpacing: '0',
-    color: SUPABASE_COLORS.ink,
+    fontSize: '17px',
+    fontWeight: 600,
+    lineHeight: 1.3,
+    letterSpacing: '-0.01em',
   },
   headingMd: {
     fontFamily: SUPABASE_FONTS.sans,
-    fontSize: '18px',
-    fontWeight: 500,
+    fontSize: '15px',
+    fontWeight: 600,
     lineHeight: 1.4,
-    letterSpacing: '0',
-    color: SUPABASE_COLORS.ink,
+    letterSpacing: '-0.005em',
   },
   bodyMd: {
     fontFamily: SUPABASE_FONTS.sans,
-    fontSize: '16px',
+    fontSize: '14px',
     fontWeight: 400,
-    lineHeight: 1.5,
-    letterSpacing: '0',
-    color: SUPABASE_COLORS.ink,
+    lineHeight: 1.55,
   },
   buttonMd: {
     fontFamily: SUPABASE_FONTS.sans,
-    fontSize: '14px',
-    fontWeight: 500,
-    lineHeight: 1.0,
-    letterSpacing: '0',
+    fontSize: '13px',
+    fontWeight: 600,
+    lineHeight: 1.2,
   },
   caption: {
     fontFamily: SUPABASE_FONTS.sans,
     fontSize: '13px',
     fontWeight: 400,
-    lineHeight: 1.45,
-    letterSpacing: '0',
-    color: SUPABASE_COLORS.inkMute,
+    lineHeight: 1.5,
   },
   micro: {
     fontFamily: SUPABASE_FONTS.sans,
     fontSize: '12px',
-    fontWeight: 400,
+    fontWeight: 500,
     lineHeight: 1.45,
-    letterSpacing: '0',
   },
   code: {
     fontFamily: SUPABASE_FONTS.mono,
-    fontSize: '14px',
+    fontSize: '12.5px',
     fontWeight: 400,
-    lineHeight: 1.5,
-    letterSpacing: '0',
+    lineHeight: 1.55,
+    fontVariantNumeric: 'tabular-nums',
   },
 };
 
 export const SUPABASE_COMPONENTS = {
   buttonPrimaryGreen: {
     ...SUPABASE_TYPOGRAPHY.buttonMd,
-    backgroundColor: SUPABASE_COLORS.primary,
+    backgroundColor: SUPABASE_COLORS.primaryDeep,
     color: SUPABASE_COLORS.onPrimary,
     borderRadius: SUPABASE_RADII.sm,
-    padding: '8px 16px',
+    padding: '8px 14px',
     border: `1px solid ${SUPABASE_COLORS.primaryDeep}`,
     cursor: 'pointer',
   } satisfies CSSProperties,
@@ -157,68 +231,23 @@ export const SUPABASE_COMPONENTS = {
     backgroundColor: SUPABASE_COLORS.canvas,
     color: SUPABASE_COLORS.ink,
     borderRadius: SUPABASE_RADII.sm,
-    padding: '8px 16px',
+    padding: '8px 14px',
     border: `1px solid ${SUPABASE_COLORS.hairlineStrong}`,
-    cursor: 'pointer',
-  } satisfies CSSProperties,
-  buttonOnDark: {
-    ...SUPABASE_TYPOGRAPHY.buttonMd,
-    backgroundColor: SUPABASE_COLORS.canvasNight,
-    color: SUPABASE_COLORS.onDark,
-    borderRadius: SUPABASE_RADII.sm,
-    padding: '8px 16px',
-    border: `1px solid ${SUPABASE_COLORS.inkSecondary}`,
     cursor: 'pointer',
   } satisfies CSSProperties,
   textInput: {
     ...SUPABASE_TYPOGRAPHY.bodyMd,
-    fontSize: '14px',
     backgroundColor: SUPABASE_COLORS.canvas,
     color: SUPABASE_COLORS.ink,
     borderRadius: SUPABASE_RADII.sm,
     padding: '8px 12px',
-    border: `1px solid ${SUPABASE_COLORS.hairline}`,
+    border: `1px solid ${SUPABASE_COLORS.hairlineStrong}`,
   } satisfies CSSProperties,
   cardFeatureLight: {
     backgroundColor: SUPABASE_COLORS.canvas,
     color: SUPABASE_COLORS.ink,
     borderRadius: SUPABASE_RADII.lg,
-    padding: '24px',
+    padding: '20px',
     border: `1px solid ${SUPABASE_COLORS.hairline}`,
-    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-  } satisfies CSSProperties,
-  cardFeatureDark: {
-    backgroundColor: SUPABASE_COLORS.canvasNight,
-    color: SUPABASE_COLORS.onDark,
-    borderRadius: SUPABASE_RADII.lg,
-    padding: '24px',
-    border: `1px solid ${SUPABASE_COLORS.inkSecondary}`,
-    boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-  } satisfies CSSProperties,
-  codeBlock: {
-    ...SUPABASE_TYPOGRAPHY.code,
-    backgroundColor: SUPABASE_COLORS.canvasNight,
-    color: SUPABASE_COLORS.onDark,
-    borderRadius: SUPABASE_RADII.sm,
-    padding: '16px',
-    border: `1px solid ${SUPABASE_COLORS.canvasNightSoft}`,
-  } satisfies CSSProperties,
-  pillTagGreen: {
-    ...SUPABASE_TYPOGRAPHY.micro,
-    backgroundColor: SUPABASE_COLORS.primary,
-    color: SUPABASE_COLORS.onPrimary,
-    borderRadius: SUPABASE_RADII.full,
-    padding: '2px 8px',
-    fontWeight: 500,
-    display: 'inline-block',
-  } satisfies CSSProperties,
-  pillTagSoft: {
-    ...SUPABASE_TYPOGRAPHY.micro,
-    backgroundColor: SUPABASE_COLORS.canvasSoft,
-    color: SUPABASE_COLORS.ink,
-    borderRadius: SUPABASE_RADII.full,
-    padding: '2px 8px',
-    border: `1px solid ${SUPABASE_COLORS.hairlineCool}`,
-    display: 'inline-block',
   } satisfies CSSProperties,
 } as const;

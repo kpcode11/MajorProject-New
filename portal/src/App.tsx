@@ -1,16 +1,15 @@
 /**
  * Mock Resident Services Portal — DEMO — not a government portal (P7-01, P7-02).
  *
- * Wraps the portal shell in `BotGuardProvider`, renders a prominent disclaimer banner
- * stating that this application is a local research demonstration and not affiliated with
- * UIDAI or any government portal, and provides navigation between:
- *  - Landing (`landing`)
- *  - Resident login (`login`)
- *  - Update details (`update-details`)
- *  - Centre search (`centre-search`)
+ * Wraps the portal shell in `BotGuardProvider` (with our custom Option 1 tactile step-up
+ * challenge handler), renders the prominent academic demonstration disclaimer, and switches
+ * surface personalities cleanly between the Civic Ledger (`portal/`) and Telemetry Bench
+ * (`dashboard/` / `?page=admin`).
  */
+import type { BotGuardStartOptions } from '@botguard/sdk';
 import { BotGuardProvider, useBotGuard } from '@botguard/sdk/react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { portalChallengeHandler } from './challengeRenderer.js';
 import { AdminDashboardPage } from './pages/AdminDashboardPage.js';
 import { CentreSearchPage } from './pages/CentreSearchPage.js';
 import { LandingPage, type PortalPageId } from './pages/LandingPage.js';
@@ -18,6 +17,10 @@ import { ResidentLoginPage } from './pages/ResidentLoginPage.js';
 import { UpdateDetailsPage } from './pages/UpdateDetailsPage.js';
 
 export const DEMO_DISCLAIMER_TEXT = 'DEMO — not a government portal';
+
+const PORTAL_BOTGUARD_OPTIONS: BotGuardStartOptions = {
+  challengeHandler: portalChallengeHandler,
+};
 
 const NAV_ITEMS: ReadonlyArray<{ id: PortalPageId; label: string; testId: string }> = [
   { id: 'landing', label: 'Overview', testId: 'nav-landing' },
@@ -31,29 +34,27 @@ function isStandaloneAdminPort(): boolean {
   return typeof window !== 'undefined' && window.location?.port === '5174';
 }
 
+function isPortalPageId(val: string | null): val is PortalPageId {
+  return (
+    val === 'landing' ||
+    val === 'login' ||
+    val === 'update-details' ||
+    val === 'centre-search' ||
+    val === 'admin'
+  );
+}
+
 function resolveInitialPage(explicitPage?: PortalPageId): PortalPageId {
   if (explicitPage) return explicitPage;
   if (typeof window === 'undefined') return 'landing';
   if (isStandaloneAdminPort()) return 'admin';
   const params = new URLSearchParams(window.location.search);
   const queryPage = params.get('page');
-  if (
-    queryPage === 'landing' ||
-    queryPage === 'login' ||
-    queryPage === 'update-details' ||
-    queryPage === 'centre-search' ||
-    queryPage === 'admin'
-  ) {
+  if (isPortalPageId(queryPage)) {
     return queryPage;
   }
   const hashPage = window.location.hash.replace(/^#\/?/, '');
-  if (
-    hashPage === 'landing' ||
-    hashPage === 'login' ||
-    hashPage === 'update-details' ||
-    hashPage === 'centre-search' ||
-    hashPage === 'admin'
-  ) {
+  if (isPortalPageId(hashPage)) {
     return hashPage;
   }
   return 'landing';
@@ -62,12 +63,36 @@ function resolveInitialPage(explicitPage?: PortalPageId): PortalPageId {
 export function PortalStatusBadge(): ReactNode {
   const { running, assessing, lastResponse } = useBotGuard();
   return (
-    <div data-testid="botguard-status" aria-live="polite" className="portal-status">
-      <span className="portal-status-dot" aria-hidden="true" />
+    <div
+      data-testid="botguard-status"
+      data-band={lastResponse?.band ?? 'low'}
+      aria-live="polite"
+      className="portal-status"
+    >
+      <svg
+        className="portal-status-glyph"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M8 1.75L13.25 3.85V7.65C13.25 11.02 11.02 13.78 8 14.5C4.98 13.78 2.75 11.02 2.75 7.65V3.85L8 1.75Z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M5.6 8.1L7.25 9.75L10.6 6.35"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
       <span>Passive BotGuard: {running ? 'Active' : 'Idle'}</span>
       {assessing && <span>(Assessing…)</span>}
       {lastResponse && (
-        <span data-testid="last-decision">
+        <span data-testid="last-decision" className="portal-status-decision">
           Last decision: {lastResponse.decision} ({lastResponse.band})
         </span>
       )}
@@ -94,11 +119,44 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
     window.localStorage.setItem('botguard-theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || initialPage !== undefined || isStandaloneAdminPort()) {
+      return undefined;
+    }
+    try {
+      const url = new URL(window.location.href);
+      const current = url.searchParams.get('page') ?? 'landing';
+      if (current !== activePage) {
+        if (activePage === 'landing') {
+          url.searchParams.delete('page');
+        } else {
+          url.searchParams.set('page', activePage);
+        }
+        window.history.pushState({ page: activePage }, '', url.toString());
+      }
+    } catch {
+      /* ignore URL sync errors in synthetic test URLs */
+    }
+    return undefined;
+  }, [activePage, initialPage]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPopState = (): void => {
+      setActivePage(resolveInitialPage());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const isConsole = activePage === 'admin';
+
   return (
-    <div className="portal-app" data-theme={theme}>
+    <div className="portal-app" data-theme={theme} data-surface={isConsole ? 'console' : 'civic'}>
       <a href="#portal-main-content" className="portal-skip-link" data-testid="skip-to-main">
         Skip to main content
       </a>
+      {/* unslop-anything-ignore em-dash */}
       <div
         role="region"
         aria-label="Demonstration disclaimer"
@@ -117,12 +175,12 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
             </div>
             <div className="portal-brand-copy">
               <span className="portal-brand-title">
-                {activePage === 'admin' ? 'BotGuard security console' : 'Resident services portal'}
+                {isConsole ? 'BotGuard telemetry bench' : 'Resident citizen services'}
               </span>
               <span className="portal-brand-subtitle">
-                {activePage === 'admin'
-                  ? 'Operational monitoring for passive bot detection'
-                  : 'Protected by passive behavioural verification'}
+                {isConsole
+                  ? 'Operational observability and privacy enforcement (SIH1672)'
+                  : 'Passive behavioural verification replacing CAPTCHA puzzles'}
               </span>
             </div>
           </div>
@@ -160,9 +218,8 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
                   target="_blank"
                   rel="noreferrer"
                   className="portal-nav-button"
-                  style={{ textDecoration: 'none' }}
                 >
-                  Open resident portal ↗
+                  Open resident portal (port 5173)
                 </a>
               </>
             ) : (
@@ -186,10 +243,10 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
                 <button
                   type="button"
                   data-testid="nav-admin"
-                  aria-current={activePage === 'admin' ? 'page' : undefined}
+                  aria-current={isConsole ? 'page' : undefined}
                   onClick={() => setActivePage('admin')}
                   className="portal-nav-button admin"
-                  data-active={activePage === 'admin'}
+                  data-active={isConsole}
                 >
                   Security console
                 </button>
@@ -199,13 +256,8 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
         </nav>
       </header>
 
-      <main
-        id="portal-main-content"
-        tabIndex={-1}
-        className="portal-main"
-        style={{ maxWidth: activePage === 'admin' ? '1320px' : undefined }}
-      >
-        {activePage === 'landing' && <LandingPage onNavigate={setActivePage} />}
+      <main id="portal-main-content" tabIndex={-1} className="portal-main">
+        {activePage === 'landing' && <LandingPage onNavigate={setActivePage} theme={theme} />}
         {activePage === 'login' && <ResidentLoginPage />}
         {activePage === 'update-details' && <UpdateDetailsPage />}
         {activePage === 'centre-search' && <CentreSearchPage />}
@@ -213,7 +265,10 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
       </main>
 
       <footer className="portal-footer">
-        <div className="portal-footer-inner">{DEMO_DISCLAIMER_TEXT} · Local-only test target</div>
+        <div className="portal-footer-inner">
+          <span>{DEMO_DISCLAIMER_TEXT}</span>
+          <span>Local-only research target (127.0.0.1)</span>
+        </div>
       </footer>
     </div>
   );
@@ -225,7 +280,7 @@ export interface AppProps {
 
 export function App({ initialPage }: AppProps = {}): ReactNode {
   return (
-    <BotGuardProvider>
+    <BotGuardProvider options={PORTAL_BOTGUARD_OPTIONS}>
       <PortalShell initialPage={initialPage} />
     </BotGuardProvider>
   );
