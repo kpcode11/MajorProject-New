@@ -81,7 +81,8 @@ def grouped_bootstrap(
             values.append(value)
     if not values:
         raise ValueError("bootstrap produced no valid metric values")
-    return tuple(np.quantile(values, [0.025, 0.975]).tolist())
+    low, high = np.quantile(values, [0.025, 0.975]).tolist()
+    return (float(low), float(high))
 
 
 def evaluate_scores(
