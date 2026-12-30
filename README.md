@@ -1,3 +1,13 @@
+---
+title: Passive Bot Guard
+emoji: 🛡️
+colorFrom: green
+colorTo: gray
+sdk: docker
+app_port: 7860
+short_description: Privacy-preserving passive behavioural bot detection
+---
+
 # Passive Bot Guard (SIH1672)
 
 **Privacy-Preserving Passive Behavioural Bot Detection as an Alternative to CAPTCHA**
@@ -457,6 +467,7 @@ Following the project's scientific-honesty checklist (see [`docs/model_card.md`]
 | [`docs/privacy_register.md`](docs/privacy_register.md) | Signal-by-signal privacy classification, prohibited-data list, and `7d`/`30d` TTL retention rules. |
 | [`docs/data_inventory.md`](docs/data_inventory.md) | Observed schemas, file counts, and licence terms of all public datasets. |
 | [`docs/decision_log.md`](docs/decision_log.md) | Dated architectural and dataset decisions with evidence and scope. |
+| [`docs/deployment.md`](docs/deployment.md) | Single-container Docker production build and public cloud deployment guide. |
 | [`docs/report_assets/`](docs/report_assets/) | Publication-ready PNG figures (ROC/PR, calibration, LOBO, latency, simulator, loadtest) and Markdown/CSV tables. |
 
 ### Dataset Citations & Licences

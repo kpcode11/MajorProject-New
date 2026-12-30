@@ -21,17 +21,20 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import secrets
 import time
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.config import Settings, load_rule_config, load_settings
@@ -391,6 +394,7 @@ def create_app(
     scorer: ModelScorer | None = None,
     policy: PolicyEngine | None = None,
     db: DatabaseManager | None = None,
+    portal_dist_dir: Path | None = None,
 ) -> FastAPI:
     """Construct and configure the BotGuard FastAPI service."""
     cfg = settings or load_settings()
@@ -904,6 +908,22 @@ def create_app(
     app.state.portal_stats = PortalStatsTracker()
     app.include_router(create_portal_router())
     app.include_router(create_admin_router())
+
+    if portal_dist_dir is not None:
+        resolved_portal_dist = portal_dist_dir
+    else:
+        env_portal_dist = os.environ.get("PORTAL_DIST_DIR", "").strip()
+        resolved_portal_dist = (
+            Path(env_portal_dist)
+            if env_portal_dist
+            else Path(__file__).resolve().parents[2] / "portal" / "dist"
+        )
+    if resolved_portal_dist.is_dir():
+        app.mount(
+            "/",
+            StaticFiles(directory=str(resolved_portal_dist), html=True),
+            name="portal",
+        )
 
     return app
 
