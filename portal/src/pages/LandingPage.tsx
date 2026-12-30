@@ -1,18 +1,27 @@
 /**
- * Landing page for the Mock Resident Self-Service Portal (P7-02).
+ * Overview tab (`LandingPage.tsx`) for the Mock Resident Self-Service Portal (P7-02).
  *
- * Combines:
- *  1. Architectural Hero Frame with coordinate grid, engineering guarantees, and the
- *     interactive 3D Geodesic Gimbal + live 60fps pointer-velocity oscilloscope.
- *  2. Exposed Hairline Swiss 3-Column Service Matrix with bespoke schematic glyphs.
- *  3. Scrubbed GSAP + ScrollTrigger ("Anatomy of a Zero-Puzzle Request") scrollytelling deck
- *     that animates the token pipeline beam and highlights active stages on scroll.
+ * Combines 7 scroll-choreographed interactive chapters:
+ *  1. Sticky Scrubbed Telemetry & Cursor Rail + Architectural Hero Frame with the 3D Geodesic
+ *     Gimbal and live 60fps pointer-velocity oscilloscope (`KinematicPrismStage`).
+ *  2. Exposed Hairline Swiss 3-Column Service Matrix enhanced with cursor-tracked radial
+ *     spotlights, 3D perspective card tilt physics (`gsap.quickTo`), and magnetic CTAs.
+ *  3. Interactive Human vs. Bot Trajectory Physics & Spring-Spline Curvature Lab
+ *     (`TrajectorySandboxDeck`).
+ *  4. Real-Time 3D Custom GLSL Kinematic Wavefield & Decision Topography (`OverviewWaveShaderStage`
+ *     — 5,184-vertex GPU cursor-ripple shader mesh + 1:1 pointer-capture drag-to-tilt).
+ *  5. Interactive 4-Tier Adversarial & WCAG Vector Defence Topology (`OverviewDefenceMatrixDeck`).
+ *  6. Scrubbed GSAP + ScrollTrigger ("Anatomy of a zero-puzzle request") sticky pipeline deck.
+ *  7. Architectural Privacy & UX Comparison Matrix + live Security Console launchpad.
  */
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { KinematicPrismStage } from '../components/KinematicPrismStage.js';
+import { OverviewDefenceMatrixDeck } from '../components/OverviewDefenceMatrixDeck.js';
+import { OverviewWaveShaderStage } from '../components/OverviewWaveShaderStage.js';
+import { TrajectorySandboxDeck } from '../components/TrajectorySandboxDeck.js';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -146,28 +155,152 @@ const SCROLL_STAGES: ReadonlyArray<{
   },
 ];
 
+const OVERVIEW_CHAPTER_TAGS: ReadonlyArray<string> = [
+  'CH 01 // HERO GIMBAL',
+  'CH 02 // WORKFLOW MATRIX',
+  'CH 03 // SPLINE PHYSICS',
+  'CH 04 // 3D GLSL FIELD',
+  'CH 05 // DEFENCE VECTORS',
+  'CH 06 // PRIVACY LEDGER',
+  'CH 07 // TOKEN ANATOMY',
+];
+
 export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): ReactNode {
   const rootRef = useRef<HTMLDivElement>(null);
   const beamRef = useRef<HTMLDivElement>(null);
+  const scrollFillRef = useRef<HTMLDivElement>(null);
+  const scrollPctRef = useRef<HTMLSpanElement>(null);
+  const chapterTagRef = useRef<HTMLSpanElement>(null);
+  const cursorHudRef = useRef<HTMLSpanElement>(null);
   const [activeStageIdx, setActiveStageIdx] = useState<number>(0);
 
   useGSAP(
     () => {
-      if (typeof window === 'undefined' || !window.matchMedia) return;
+      const scopeEl = rootRef.current;
+      if (typeof window === 'undefined' || !window.matchMedia || !scopeEl) return;
+
+      // Guard against headless unit test DOMs (happy-dom) missing SVG transform consolidation
+      let supportsSvgConsolidate: boolean;
+      try {
+        const testG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        supportsSvgConsolidate = typeof testG.transform?.baseVal?.consolidate === 'function';
+      } catch {
+        supportsSvgConsolidate = false;
+      }
+      if (!supportsSvgConsolidate) return;
+
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         if (window.innerHeight <= 0) return;
 
-        // Subtle one-shot Swiss matrix entrance on load
-        gsap.from('.portal-matrix-cell', {
-          y: 14,
-          duration: 0.55,
-          stagger: 0.08,
+        // 1. Scrubbed Overview Scroll Depth Beam + Live Chapter Telemetry
+        if (scrollFillRef.current) {
+          gsap.fromTo(
+            scrollFillRef.current,
+            { scaleX: 0.04 },
+            {
+              scaleX: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: scopeEl,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.2,
+                onUpdate: (self) => {
+                  const pct = Math.round(self.progress * 100);
+                  if (scrollPctRef.current) {
+                    scrollPctRef.current.textContent = pct <= 2 ? 'top' : `depth ${pct}%`;
+                  }
+                  if (chapterTagRef.current) {
+                    const chIdx = Math.min(
+                      OVERVIEW_CHAPTER_TAGS.length - 1,
+                      Math.floor(self.progress * OVERVIEW_CHAPTER_TAGS.length),
+                    );
+                    chapterTagRef.current.textContent =
+                      OVERVIEW_CHAPTER_TAGS[chIdx] ?? OVERVIEW_CHAPTER_TAGS[0] ?? '';
+                  }
+                },
+              },
+            },
+          );
+        }
+
+        // 2. Hero Entrance + Swiss Matrix Stagger
+        gsap.from('.portal-hero-specs > div', {
+          y: 12,
+          duration: 0.5,
+          stagger: 0.07,
           ease: 'power3.out',
+          clearProps: 'transform',
         });
 
-        // Scrubbed ScrollTrigger beam + active stage tracking across the scrollytelling deck
+        gsap.from('.portal-matrix-cell', {
+          y: 18,
+          duration: 0.58,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+
+        // 3. Progressive Multi-Chapter Scroll Choreography (`ScrollTrigger.batch`)
+        const decks = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-overview-deck]'));
+        if (decks.length > 0) {
+          ScrollTrigger.batch(decks, {
+            start: 'top 94%',
+            once: true,
+            onEnter: (batch) => {
+              gsap.from(batch, {
+                y: 28,
+                scale: 0.988,
+                duration: 0.68,
+                stagger: 0.09,
+                ease: 'power3.out',
+                clearProps: 'transform',
+              });
+            },
+          });
+        }
+
+        // 4. Staggered Vector Layer & Comparison Row Reveals on Scroll
+        const defenceLayers = Array.from(
+          scopeEl.querySelectorAll<SVGGElement>('[data-defence-layer]'),
+        );
+        const defenceSvg = scopeEl.querySelector('.overview-defence-svg');
+        if (defenceSvg && defenceLayers.length > 0) {
+          gsap.from(defenceLayers, {
+            x: -16,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: defenceSvg,
+              start: 'top 92%',
+              once: true,
+            },
+          });
+        }
+
+        const compareRows = Array.from(
+          scopeEl.querySelectorAll<HTMLTableRowElement>('.overview-compare-table tbody tr'),
+        );
+        const compareTable = scopeEl.querySelector('.overview-compare-table');
+        if (compareTable && compareRows.length > 0) {
+          gsap.from(compareRows, {
+            y: 14,
+            duration: 0.5,
+            stagger: 0.07,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: compareTable,
+              start: 'top 94%',
+              once: true,
+            },
+          });
+        }
+
+        // 5. Scrubbed ScrollTrigger Beam + Active Stage Tracking across Scrollytelling Deck
         if (beamRef.current) {
           gsap.fromTo(
             beamRef.current,
@@ -177,8 +310,8 @@ export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): 
               ease: 'none',
               scrollTrigger: {
                 trigger: '.portal-scrolly',
-                start: 'top 76%',
-                end: 'bottom 58%',
+                start: 'top 78%',
+                end: 'bottom 56%',
                 scrub: 0.4,
                 onUpdate: (self) => {
                   const nextIdx = self.progress < 0.36 ? 0 : self.progress < 0.72 ? 1 : 2;
@@ -188,6 +321,70 @@ export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): 
             },
           );
         }
+
+        // 6. Fine-Pointer 3D Card Tilt & Magnetic CTA Physics (`gsap.quickTo`)
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          const cleanups: Array<() => void> = [];
+
+          // 3D Perspective Tilt on the 3 Swiss Workflow Cells
+          const cells = Array.from(scopeEl.querySelectorAll<HTMLElement>('.portal-matrix-cell'));
+          for (const cell of cells) {
+            gsap.set(cell, { transformPerspective: 960 });
+            const rxTo = gsap.quickTo(cell, 'rotationX', { duration: 0.42, ease: 'power3.out' });
+            const ryTo = gsap.quickTo(cell, 'rotationY', { duration: 0.42, ease: 'power3.out' });
+            const onCellMove = (ev: MouseEvent): void => {
+              const r = cell.getBoundingClientRect();
+              if (r.width <= 0 || r.height <= 0) return;
+              const nx = (ev.clientX - r.left) / r.width - 0.5;
+              const ny = (ev.clientY - r.top) / r.height - 0.5;
+              rxTo(-ny * 5.2);
+              ryTo(nx * 5.2);
+            };
+            const onCellLeave = (): void => {
+              rxTo(0);
+              ryTo(0);
+            };
+            cell.addEventListener('mousemove', onCellMove);
+            cell.addEventListener('mouseleave', onCellLeave);
+            cleanups.push(() => {
+              cell.removeEventListener('mousemove', onCellMove);
+              cell.removeEventListener('mouseleave', onCellLeave);
+            });
+          }
+
+          // Magnetic Elastic Settle on Workflow & Overview Action Buttons
+          const magBtns = Array.from(
+            scopeEl.querySelectorAll<HTMLButtonElement>(
+              '.portal-matrix-cta, .overview-magnetic-btn',
+            ),
+          );
+          for (const btn of magBtns) {
+            const xTo = gsap.quickTo(btn, 'x', { duration: 0.55, ease: 'elastic.out(1, 0.45)' });
+            const yTo = gsap.quickTo(btn, 'y', { duration: 0.55, ease: 'elastic.out(1, 0.45)' });
+            const onBtnMove = (ev: MouseEvent): void => {
+              const r = btn.getBoundingClientRect();
+              const dx = (ev.clientX - (r.left + r.width / 2)) * 0.22;
+              const dy = (ev.clientY - (r.top + r.height / 2)) * 0.26;
+              xTo(dx);
+              yTo(dy);
+            };
+            const onBtnLeave = (): void => {
+              xTo(0);
+              yTo(0);
+            };
+            btn.addEventListener('mousemove', onBtnMove);
+            btn.addEventListener('mouseleave', onBtnLeave);
+            cleanups.push(() => {
+              btn.removeEventListener('mousemove', onBtnMove);
+              btn.removeEventListener('mouseleave', onBtnLeave);
+            });
+          }
+
+          return () => {
+            for (const fn of cleanups) fn();
+          };
+        }
+        return undefined;
       });
 
       return () => mm.revert();
@@ -195,12 +392,59 @@ export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): 
     { scope: rootRef },
   );
 
+  // Delegated Zero-Reflow Cursor Spotlight & Coordinate Tracker across all Overview decks
+  const lastSpotRef = useRef<HTMLElement | null>(null);
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>): void => {
+    if (cursorHudRef.current) {
+      cursorHudRef.current.textContent = `vec(${Math.round(e.clientX)}, ${Math.round(e.clientY)})`;
+    }
+    const target = (e.target as HTMLElement | null)?.closest?.(
+      '.bench-spotlight-surface',
+    ) as HTMLElement | null;
+    if (lastSpotRef.current && lastSpotRef.current !== target) {
+      lastSpotRef.current.style.setProperty('--spot-opacity', '0');
+    }
+    if (target) {
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--spot-x', `${(e.clientX - r.left).toFixed(1)}px`);
+      target.style.setProperty('--spot-y', `${(e.clientY - r.top).toFixed(1)}px`);
+      target.style.setProperty('--spot-opacity', '1');
+      lastSpotRef.current = target;
+    }
+  };
+
+  const handlePointerLeave = (): void => {
+    if (lastSpotRef.current) {
+      lastSpotRef.current.style.setProperty('--spot-opacity', '0');
+      lastSpotRef.current = null;
+    }
+  };
+
   const currentStage = SCROLL_STAGES[activeStageIdx] ?? SCROLL_STAGES[0];
 
   return (
-    <div ref={rootRef} data-testid="page-landing" className="portal-landing">
-      {/* 1. Architectural Hero Frame + Live Kinematic Stage */}
-      <section className="portal-hero-frame" aria-labelledby="portal-welcome-heading">
+    <div
+      ref={rootRef}
+      data-testid="page-landing"
+      className="portal-landing"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      {/* Non-focusable Sticky Scrubbed Scroll & Cursor Telemetry Bar */}
+      <div className="overview-scroll-rail" aria-hidden="true">
+        <span ref={chapterTagRef}>CH 01 // HERO GIMBAL</span>
+        <div className="bench-scroll-track">
+          <div ref={scrollFillRef} className="bench-scroll-fill" />
+        </div>
+        <span ref={cursorHudRef}>vec(0, 0)</span>
+        <span ref={scrollPctRef}>top</span>
+      </div>
+
+      {/* Chapter 01: Architectural Hero Frame + Live 3D Geodesic Gimbal Stage */}
+      <section
+        className="portal-hero-frame bench-spotlight-surface"
+        aria-labelledby="portal-welcome-heading"
+      >
         <div className="portal-hero-copy">
           <div className="portal-hero-tag">
             <span>SIH1672 // PASSIVE BOT DETECTION</span>
@@ -231,8 +475,12 @@ export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): 
         <KinematicPrismStage isDark={theme === 'dark'} />
       </section>
 
-      {/* 2. Exposed Hairline Swiss 3-Column Service Matrix */}
-      <section className="portal-matrix-section" aria-labelledby="portal-services-heading">
+      {/* Chapter 02: Exposed Hairline Swiss 3-Column Service Matrix (Tab #8 lands on goto-login) */}
+      <section
+        className="portal-matrix-section"
+        data-overview-deck="workflows"
+        aria-labelledby="portal-services-heading"
+      >
         <div className="portal-section-bar">
           <div>
             <h3 id="portal-services-heading" className="portal-section-title">
@@ -247,7 +495,11 @@ export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): 
 
         <div className="portal-swiss-matrix">
           {SERVICE_DIRECTORY.map((service) => (
-            <article key={service.id} data-testid={service.testId} className="portal-matrix-cell">
+            <article
+              key={service.id}
+              data-testid={service.testId}
+              className="portal-matrix-cell bench-spotlight-surface"
+            >
               <div>
                 <div className="portal-matrix-meta">
                   <span className="portal-matrix-index">{service.indexLabel}</span>
@@ -285,8 +537,21 @@ export function LandingPage({ onNavigate, theme = 'light' }: LandingPageProps): 
         </div>
       </section>
 
-      {/* 3. Scrubbed GSAP ScrollTrigger Verification Architecture Deck */}
-      <section className="portal-scrolly" aria-labelledby="portal-pipeline-heading">
+      {/* Chapter 03: Interactive Human vs. Bot Trajectory Physics & Spline Curvature Lab */}
+      <TrajectorySandboxDeck />
+
+      {/* Chapter 04: Real-Time 3D Custom GLSL Kinematic Wavefield & Decision Topography */}
+      <OverviewWaveShaderStage isDark={theme === 'dark'} />
+
+      {/* Chapter 05 & Chapter 07: Multi-Layer Vector Defence Topology + Comparison Matrix */}
+      <OverviewDefenceMatrixDeck onNavigate={onNavigate} />
+
+      {/* Chapter 06: Scrubbed GSAP ScrollTrigger Verification Architecture Deck */}
+      <section
+        className="portal-scrolly bench-spotlight-surface"
+        data-overview-deck="scrolly"
+        aria-labelledby="portal-pipeline-heading"
+      >
         <div className="portal-scrolly-sticky">
           <div>
             <h3 id="portal-pipeline-heading" className="portal-section-title">
