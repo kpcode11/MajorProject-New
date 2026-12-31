@@ -107,10 +107,10 @@ export interface PortalShellProps {
 export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
   const [activePage, setActivePage] = useState<PortalPageId>(() => resolveInitialPage(initialPage));
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light';
+    if (typeof window === 'undefined') return 'dark';
     const saved = window.localStorage.getItem('botguard-theme');
     if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'dark';
   });
 
   useEffect(() => {
@@ -152,7 +152,12 @@ export function PortalShell({ initialPage }: PortalShellProps = {}): ReactNode {
   const isConsole = activePage === 'admin';
 
   return (
-    <div className="portal-app" data-theme={theme} data-surface={isConsole ? 'console' : 'civic'}>
+    <div
+      className="portal-app"
+      data-theme={theme}
+      data-page={activePage}
+      data-surface={isConsole ? 'console' : 'civic'}
+    >
       <a href="#portal-main-content" className="portal-skip-link" data-testid="skip-to-main">
         Skip to main content
       </a>

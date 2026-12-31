@@ -112,7 +112,13 @@ const BAND_MODES: ReadonlyArray<{
   },
 ];
 
-export function OverviewWaveShaderStage({ isDark }: { isDark: boolean }): ReactNode {
+export function OverviewWaveShaderStage({
+  isDark,
+  embedded = false,
+}: {
+  isDark: boolean;
+  embedded?: boolean;
+}): ReactNode {
   const [webglReady, setWebglReady] = useState(false);
   const [bandMode, setBandMode] = useState<WaveBandMode>('low');
   const [dragging, setDragging] = useState(false);
@@ -172,23 +178,9 @@ export function OverviewWaveShaderStage({ isDark }: { isDark: boolean }): ReactN
   const activeInfo = BAND_MODES.find((m) => m.id === bandMode) ?? BAND_MODES[0];
   const fallback = <StaticWaveContourFallback bandMode={bandMode} />;
 
-  return (
-    <section
-      aria-labelledby="overview-shader-heading"
-      data-overview-deck="shader"
-      className="overview-deck bench-spotlight-surface"
-    >
-      <div className="portal-section-bar">
-        <div>
-          <h3 id="overview-shader-heading" className="portal-section-title">
-            Real-time 3D kinematic field &amp; decision topography
-          </h3>
-          <p className="portal-section-subtitle">
-            Sweep your cursor across the GLSL shader mesh to propagate concentric kinematic ripples,
-            drag to tilt the 3D terrain, or switch risk bands below.
-          </p>
-        </div>
-
+  const innerContent = (
+    <>
+      <div className="enlighten-shader-controls">
         <div className="bench-segmented" role="group" aria-label="Simulated verification band">
           {BAND_MODES.map((m) => (
             <button
@@ -229,6 +221,31 @@ export function OverviewWaveShaderStage({ isDark }: { isDark: boolean }): ReactN
       </div>
 
       <p className="overview-deck-note">{activeInfo?.summary}</p>
+    </>
+  );
+
+  if (embedded) {
+    return <div className="enlighten-embedded-shader">{innerContent}</div>;
+  }
+
+  return (
+    <section
+      aria-labelledby="overview-shader-heading"
+      data-overview-deck="shader"
+      className="overview-deck bench-spotlight-surface"
+    >
+      <div className="portal-section-bar">
+        <div>
+          <h3 id="overview-shader-heading" className="portal-section-title">
+            Real-time 3D kinematic field &amp; decision topography
+          </h3>
+          <p className="portal-section-subtitle">
+            Sweep your cursor across the GLSL shader mesh to propagate concentric kinematic ripples,
+            drag to tilt the 3D terrain, or switch risk bands below.
+          </p>
+        </div>
+      </div>
+      {innerContent}
     </section>
   );
 }
