@@ -1,27 +1,28 @@
 /**
  * Overview tab (`LandingPage.tsx`) for the Mock Resident Self-Service Portal (P7-02).
  *
- * Inspired by the Enlighten / IONIC cinematic cyber-telemetry architecture and tailored 100%
- * to BotGuard's SIH1672 Passive Behavioural Verification theme (Signal Jade / Botanical Spruce):
- *  - Act I: Centered Hero + 3,800-Point 3D GLSL Dot-Matrix Verification Globe + Drifting Packet
- *    Bars & Parallax Telemetry HUDs (`OverviewDotSphereStage`).
- *  - Act II: Scroll-Illuminated Manifesto + 37-Column Cursor-Reactive Fluted Spectral Horizon +
- *    Flush 3-Column Exposed-Hairline Protected Workflows Grid (`goto-login` at Tab #8).
- *  - Act III: Curtain-Framed BotGuard Engine Console & Hooke's-Law Spline Physics Lab
- *    (`TrajectorySandboxDeck`).
- *  - Act IV: Sticky 4-Tab Capability Rail + 4 Split-Screen Emerald-Backlit Interactive Modules
- *    (`OverviewDefenceMatrixDeck`).
- *  - Act V: Asymmetric Full-Spectrum Engineering Stack + Scrubbed Pipeline Telemetry.
- *  - Act VI: 4-Column Numbered Traffic Profile Grid (`+ 001` to `+ 004`).
- *  - Act VII: Command Telemetry Banner with Rising Stepped Spectral Columns.
+ * Inspired by the Typewave (`Antigravity2.mp4`) bold studio aesthetic & scroll choreography,
+ * engineered 100% around SIH1672 Passive BotGuard:
+ *  1. Centered Two-Tone Editorial Hero + Scroll-Expanding 3-Pane Studio Workspace framing the
+ *     3,800-point 3D GLSL Dot-Matrix Verification Globe (`OverviewDotSphereStage`).
+ *  2. Three Visual-Preview Protected Resident Workflow Cards (`card-login`/`goto-login` at Tab #8,
+ *     `card-update-details`, `card-centre-search`), each topped with a vibrant color-framed UI
+ *     miniature + 3D perspective card tilt + magnetic CTAs.
+ *  3. Sticky 3-Card Overlapping Color-Blocked Stack (`[1]`, `[2]`, `[3]`) embedding our live
+ *     Hooke's-Law Spring-Spline Lab, 5,184-vertex 3D GLSL Wavefield, and 4-Tier Vector Router
+ *     (`OverviewStackingCardsDeck`).
+ *  4. Scroll-Morphing Device Modality Frame, Wave-Choreographed 13-Rule Folder Tile Strip (`R01`–`R13`),
+ *     Alternating Color-Framed SDK & Wire-Schema Export Windows, Ticket-Notched Decision Bands,
+ *     Interactive Architecture Q&A Accordion, and Closing Studio Launch Card
+ *     (`OverviewInteractiveShowcaseDecks`).
  */
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { OverviewDefenceMatrixDeck } from '../components/OverviewDefenceMatrixDeck.js';
+import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { OverviewDotSphereStage } from '../components/OverviewDotSphereStage.js';
-import { TrajectorySandboxDeck } from '../components/TrajectorySandboxDeck.js';
+import { OverviewInteractiveShowcaseDecks } from '../components/OverviewInteractiveShowcaseDecks.js';
+import { OverviewStackingCardsDeck } from '../components/OverviewStackingCardsDeck.js';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -32,204 +33,63 @@ export interface LandingPageProps {
   theme?: 'light' | 'dark';
 }
 
-function FlowBadgeGlyph({ id }: { id: 'login' | 'update-details' | 'centre-search' }): ReactNode {
-  if (id === 'login') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <path
-          d="M3 13.5V10.5M7.5 15V6.5M12 15V8.5M16.5 15V4.5"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-  if (id === 'update-details') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <rect
-          x="3.5"
-          y="3.5"
-          width="13"
-          height="13"
-          rx="2.2"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-        <path d="M6.8 8H13.2M6.8 11.8H11" stroke="currentColor" strokeWidth="1.7" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <rect x="3.2" y="4" width="5.6" height="5.2" rx="1" fill="currentColor" />
-      <rect x="11.2" y="4" width="5.6" height="5.2" rx="1" fill="currentColor" />
-      <rect x="3.2" y="11" width="5.6" height="5.2" rx="1" fill="currentColor" />
-      <rect x="11.2" y="11" width="5.6" height="5.2" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
-
 const SERVICE_DIRECTORY: ReadonlyArray<{
   id: Exclude<PortalPageId, 'landing' | 'admin'>;
-  indexLabel: string;
   testId: string;
+  tone: 'jade' | 'sand' | 'ochre';
   title: string;
   actionLabel: string;
   description: string;
   routeTag: string;
+  previewHead: string;
+  previewLines: readonly [string, string, string];
 }> = [
   {
     id: 'login',
-    indexLabel: 'Flow 01',
     testId: 'card-login',
+    tone: 'jade',
     title: 'Resident login',
     actionLabel: 'Open Resident login',
     description:
       'Submit a synthetic 12-digit identifier and dispatch a demo OTP protected against automated credential and SMS-flooding bots.',
     routeTag: 'POST /portal-api/otp/request',
+    previewHead: 'OTP Gate // High Sensitivity',
+    previewLines: ['id_length: 12 (0 chars sent)', 'X-Human-Token: verified', 'band: low // allow'],
   },
   {
     id: 'update-details',
-    indexLabel: 'Flow 02',
     testId: 'card-update-details',
+    tone: 'sand',
     title: 'Update details',
     actionLabel: 'Open Update details',
     description:
       'Exercise natural multi-field typing and pointer cadence across name, address, PIN code, and district without transmitting raw text.',
     routeTag: 'POST /portal-api/details/update',
+    previewHead: 'Key-Class Timing // 31f',
+    previewLines: ['dwell_mean: 88.6 ms', 'flight_std: 39.7 ms', 'typed_chars_logged: 0'],
   },
   {
     id: 'centre-search',
-    indexLabel: 'Flow 03',
     testId: 'card-centre-search',
+    tone: 'ochre',
     title: 'Centre search',
     actionLabel: 'Open Centre search',
     description:
       'Query synthetic citizen enrolment centres by PIN code or district with passive token verification against bulk scrapers.',
     routeTag: 'POST /portal-api/centres/search',
-  },
-];
-
-const MANIFESTO_SEGMENTS: ReadonlyArray<string> = [
-  'BotGuard unifies pointer kinematics,',
-  'key-class timing, and browser integrity',
-  'inside a 10-second local ring buffer.',
-  'The result? Decisions endpoints can prove,',
-  'with zero visual puzzles.',
-];
-
-// 37 stepped vertical fluted columns peaking at the center like the reference spectral horizon
-const SPECTRAL_COLUMNS: ReadonlyArray<number> = Array.from({ length: 37 }, (_, i) => {
-  const dist = Math.abs(i - 18) / 18;
-  return Number(Math.max(0.16, Math.exp(-dist * dist * 3.4)).toFixed(3));
-});
-
-// 20 stepped ascending columns on the right side of the closing Command Banner
-const FOOTER_STAIR_COLUMNS: ReadonlyArray<number> = Array.from({ length: 20 }, (_, i) => {
-  const t = (i + 1) / 20;
-  return Number((0.14 + Math.pow(t, 1.55) * 0.86).toFixed(3));
-});
-
-const ENGINEERING_STACK: ReadonlyArray<{
-  num: string;
-  phaseLabel: string;
-  tokenStatus: string;
-  title: string;
-  detail: string;
-}> = [
-  {
-    num: 'Stage 01',
-    phaseLabel: 'ring_buffer: 10.0s',
-    tokenStatus: '0 chars collected',
-    title: 'Bounded Ring-Buffer SDK',
-    detail:
-      'Samples pointer curvature, acceleration/jerk moments, and coarse key-class intervals in memory while ignoring typed characters at the DOM boundary.',
-  },
-  {
-    num: 'Stage 02',
-    phaseLabel: 'onnx_fusion: < 5.0 ms',
-    tokenStatus: '120 mouse + 31 key',
-    title: 'Dual-Modality ONNX Runtime',
-    detail:
-      'Executes LightGBM mouse kinematics and Logistic Regression key-timing models locally in under 5 ms with deterministic fallback protection.',
-  },
-  {
-    num: 'Stage 03',
-    phaseLabel: 'rules_r01_r13: active',
-    tokenStatus: 'webdriver + trust',
-    title: '13 Deterministic Integrity Checks',
-    detail:
-      'Flags headless user-agents, navigator.webdriver hooks, untrusted synthetic DOM clicks, and impossible zero-dwell form submissions.',
-  },
-  {
-    num: 'Stage 04',
-    phaseLabel: 'step_up: 0.8s..1.5s',
-    tokenStatus: 'WCAG AA keyboard',
-    title: 'Tactile & Single-Key Step-Up',
-    detail:
-      'Resolves ambiguous or keyboard-only sessions through a brief tactile hold or single Space/Enter verification without image or audio puzzles.',
-  },
-  {
-    num: 'Stage 05',
-    phaseLabel: 'x_human_token: signed',
-    tokenStatus: 'TTL retention purge',
-    title: 'Action-Bound HMAC & Zero-PII Purge',
-    detail:
-      'Issues short-lived action-scoped tokens for /portal-api/* and enforces automated TTL retention purges with zero raw coordinate storage.',
-  },
-];
-
-const TRAFFIC_PROFILES: ReadonlyArray<{
-  idx: string;
-  title: string;
-  detail: string;
-  cta: string;
-  target: PortalPageId;
-}> = [
-  {
-    idx: '+ 001',
-    title: 'Routine Residents',
-    detail:
-      'Natural mouse deceleration and multi-field typing cadence clear passively in the background without interrupting form submission.',
-    cta: 'Open Resident Login',
-    target: 'login',
-  },
-  {
-    idx: '+ 002',
-    title: 'Keyboard & Assistive',
-    detail:
-      'Full Tab/Enter navigation parity ensures zero pointer travel never triggers an automatic block, with single-key step-up support.',
-    cta: 'Open Update Details',
-    target: 'update-details',
-  },
-  {
-    idx: '+ 003',
-    title: 'Headless & Replay',
-    detail:
-      'Direct HTTP replay scripts and WebDriver-automated browsers are stopped by single-use nonces and deterministic R01 to R13 checks.',
-    cta: 'Open Centre Search',
-    target: 'centre-search',
-  },
-  {
-    idx: '+ 004',
-    title: 'Security Operators',
-    detail:
-      'Inspect live score histograms, 3D fusion manifolds, policy threshold simulators, and TTL privacy audit controls in real time.',
-    cta: 'Open Security Console',
-    target: 'admin',
+    previewHead: 'Scraper Guard // 13 Rules',
+    previewLines: ['R02_WEBDRIVER: clear', 'R11_UNTRUSTED: clear', 'latency: 2.9 ms'],
   },
 ];
 
 const OVERVIEW_CHAPTER_TAGS: ReadonlyArray<string> = [
-  'ACT 01 // DOT-MATRIX GLOBE',
-  'ACT 02 // SPECTRAL WORKFLOWS',
-  'ACT 03 // ENGINE CONSOLE',
-  'ACT 04 // CAPABILITY SUITE',
-  'ACT 05 // ENGINEERING STACK',
-  'ACT 06 // SESSION PROFILES',
-  'ACT 07 // COMMAND TELEMETRY',
+  '01 // STUDIO GLOBE',
+  '02 // RESIDENT FLOWS',
+  '03 // STICKY PIPELINE',
+  '04 // DEVICE PARITY',
+  '05 // 13-RULE WAVE',
+  '06 // SDK & WIRE',
+  '07 // BANDS & Q&A',
 ];
 
 function ChevronSvg(): ReactNode {
@@ -248,16 +108,11 @@ function ChevronSvg(): ReactNode {
 
 export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): ReactNode {
   const rootRef = useRef<HTMLDivElement>(null);
-  const beamRef = useRef<HTMLDivElement>(null);
   const scrollFillRef = useRef<HTMLDivElement>(null);
   const scrollPctRef = useRef<HTMLSpanElement>(null);
   const chapterTagRef = useRef<HTMLSpanElement>(null);
   const cursorHudRef = useRef<HTMLSpanElement>(null);
-  const spectralHorizonRef = useRef<HTMLDivElement>(null);
   const heroScrollRef = useRef<number>(0);
-
-  const [activeStageIdx, setActiveStageIdx] = useState<number>(0);
-  const [activeCapIdx, setActiveCapIdx] = useState<number>(0);
 
   useGSAP(
     () => {
@@ -279,7 +134,7 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         if (window.innerHeight <= 0) return;
 
-        // 1. Scrubbed Overview Scroll Depth Beam + Active Act Telemetry
+        // 1. Scrubbed Top Telemetry Progress Rail
         if (scrollFillRef.current) {
           gsap.fromTo(
             scrollFillRef.current,
@@ -311,96 +166,108 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
           );
         }
 
-        // 2. Hero 3D Globe Scroll Rotation + Packet Drift + Telemetry HUD Parallax
-        ScrollTrigger.create({
-          trigger: '.enlighten-hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.35,
-          onUpdate: (self) => {
-            heroScrollRef.current = self.progress;
-          },
-        });
-
-        gsap.to('.enlighten-packets-left', {
-          x: -44,
-          y: -26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.enlighten-hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.4,
-          },
-        });
-
-        gsap.to('.enlighten-packets-right', {
-          x: 44,
-          y: -26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.enlighten-hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.4,
-          },
-        });
-
-        const huds = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-hero-hud]'));
-        huds.forEach((hud, idx) => {
-          gsap.to(hud, {
-            y: -28 - idx * 14,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.enlighten-hero',
-              start: 'top 25%',
-              end: 'bottom top',
-              scrub: 0.4,
-            },
-          });
-        });
-
-        // 3. Scroll-Illuminated Manifesto Statement + Fluted Spectral Horizon Rise
-        const manifestoLines = Array.from(
-          scopeEl.querySelectorAll<HTMLElement>('[data-manifesto-line]'),
-        );
-        if (manifestoLines.length > 0) {
+        // 2. Scroll-Expanding Hero Studio Workspace (`scale: 0.91 -> 1.0` like Typewave 00:04-00:06)
+        const heroShell = scopeEl.querySelector<HTMLElement>('.tw-hero-stage-shell');
+        if (heroShell) {
           gsap.fromTo(
-            manifestoLines,
-            { opacity: 0.38, y: 10 },
+            heroShell,
+            { scale: 0.92, y: 22 },
             {
-              opacity: 1,
+              scale: 1,
               y: 0,
-              stagger: 0.16,
-              ease: 'power2.out',
+              ease: 'none',
               scrollTrigger: {
-                trigger: '.enlighten-manifesto-block',
-                start: 'top 85%',
-                end: 'bottom 50%',
+                trigger: heroShell,
+                start: 'top 86%',
+                end: 'top 28%',
                 scrub: 0.35,
+                onUpdate: (self) => {
+                  heroScrollRef.current = self.progress;
+                },
               },
             },
           );
         }
 
-        const spectralCols = Array.from(
-          scopeEl.querySelectorAll<HTMLElement>('.enlighten-spectral-col'),
+        // 3. Left-to-Right Scroll-Scrubbed Two-Tone Highlight Sweeps (`[data-highlight-reveal]`)
+        const highlights = Array.from(
+          scopeEl.querySelectorAll<HTMLElement>('[data-highlight-reveal]'),
         );
-        if (spectralCols.length > 0 && spectralHorizonRef.current) {
-          gsap.from(spectralCols, {
-            scaleY: 0.14,
-            duration: 0.8,
-            stagger: { each: 0.014, from: 'center' },
-            ease: 'power3.out',
+        for (const hl of highlights) {
+          gsap.fromTo(
+            hl,
+            { opacity: 0.68 },
+            {
+              opacity: 1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: hl,
+                start: 'top 96%',
+                end: 'top 72%',
+                scrub: 0.25,
+              },
+            },
+          );
+        }
+
+        // 4. Sticky Overlapping 3-Card Stack Depth Scaling (`[1]`, `[2]`, `[3]`)
+        const stackCards = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-stack-card]'));
+        stackCards.forEach((card, idx) => {
+          const nextCard = stackCards[idx + 1];
+          if (!nextCard) return;
+          gsap.to(card, {
+            scale: 0.962 - idx * 0.01,
+            ease: 'none',
             scrollTrigger: {
-              trigger: spectralHorizonRef.current,
-              start: 'top 90%',
+              trigger: nextCard,
+              start: 'top 78%',
+              end: 'top 22%',
+              scrub: 0.3,
+            },
+          });
+        });
+
+        // 5. Scroll-Morphing Browser -> Portrait Device Frame (`width: 100% -> 62%` on desktop)
+        if (window.matchMedia('(min-width: 961px)').matches) {
+          const morphDevice = scopeEl.querySelector<HTMLElement>('.tw-morph-device');
+          if (morphDevice) {
+            gsap.fromTo(
+              morphDevice,
+              { width: '100%' },
+              {
+                width: '68%',
+                ease: 'power1.inOut',
+                scrollTrigger: {
+                  trigger: '.tw-morph-section',
+                  start: 'top 70%',
+                  end: 'bottom 60%',
+                  scrub: 0.4,
+                },
+              },
+            );
+          }
+        }
+
+        // 6. Sine-Wave 13-Rule Folder Tile Cascade into Alignment (`00:16` -> `00:17` in video)
+        const ruleFolders = Array.from(scopeEl.querySelectorAll<HTMLElement>('.tw-rule-folder'));
+        const ruleStrip = scopeEl.querySelector<HTMLElement>('.tw-rule-strip');
+        if (ruleStrip && ruleFolders.length > 0) {
+          gsap.from(ruleFolders, {
+            y: (i: number) => Math.sin(i * 0.72) * 30 + 18,
+            opacity: 0.35,
+            duration: 0.75,
+            stagger: 0.035,
+            ease: 'back.out(1.35)',
+            clearProps: 'opacity,transform',
+            scrollTrigger: {
+              trigger: ruleStrip,
+              start: 'top 88%',
               once: true,
             },
           });
         }
 
-        // 4. Progressive Batch Choreography across all Overview Decks
+        // 7. Progressive Section Batch Choreography
         const decks = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-overview-deck]'));
         if (decks.length > 0) {
           ScrollTrigger.batch(decks, {
@@ -408,10 +275,9 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
             once: true,
             onEnter: (batch) => {
               gsap.from(batch, {
-                y: 28,
-                scale: 0.99,
-                duration: 0.66,
-                stagger: 0.09,
+                y: 26,
+                duration: 0.62,
+                stagger: 0.08,
                 ease: 'power3.out',
                 clearProps: 'transform',
               });
@@ -419,50 +285,13 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
           });
         }
 
-        // 5. Sticky 4-Tab Capability Rail Auto-Tracking on Scroll
-        const capPanels = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-cap-panel]'));
-        capPanels.forEach((panel, idx) => {
-          ScrollTrigger.create({
-            trigger: panel,
-            start: 'top 56%',
-            end: 'bottom 44%',
-            onEnter: () => setActiveCapIdx(idx),
-            onEnterBack: () => setActiveCapIdx(idx),
-          });
-        });
-
-        // 6. Scrubbed Pipeline Beam across Act V Engineering Stack
-        if (beamRef.current) {
-          gsap.fromTo(
-            beamRef.current,
-            { scaleX: 0.15 },
-            {
-              scaleX: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '.enlighten-stack-section',
-                start: 'top 76%',
-                end: 'bottom 56%',
-                scrub: 0.4,
-                onUpdate: (self) => {
-                  const nextIdx = Math.min(
-                    ENGINEERING_STACK.length - 1,
-                    Math.floor(self.progress * ENGINEERING_STACK.length),
-                  );
-                  setActiveStageIdx((prev) => (prev === nextIdx ? prev : nextIdx));
-                },
-              },
-            },
-          );
-        }
-
-        // 7. Fine-Pointer 3D Perspective Card Tilt & Magnetic Buttons
+        // 8. Fine-Pointer 3D Perspective Card Tilt & Magnetic Buttons
         if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
           const cleanups: Array<() => void> = [];
 
-          const cells = Array.from(scopeEl.querySelectorAll<HTMLElement>('.portal-matrix-cell'));
+          const cells = Array.from(scopeEl.querySelectorAll<HTMLElement>('.tw-workflow-card'));
           for (const cell of cells) {
-            gsap.set(cell, { transformPerspective: 960 });
+            gsap.set(cell, { transformPerspective: 980 });
             const rxTo = gsap.quickTo(cell, 'rotationX', { duration: 0.42, ease: 'power3.out' });
             const ryTo = gsap.quickTo(cell, 'rotationY', { duration: 0.42, ease: 'power3.out' });
             const onCellMove = (ev: MouseEvent): void => {
@@ -470,8 +299,8 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
               if (r.width <= 0 || r.height <= 0) return;
               const nx = (ev.clientX - r.left) / r.width - 0.5;
               const ny = (ev.clientY - r.top) / r.height - 0.5;
-              rxTo(-ny * 4.6);
-              ryTo(nx * 4.6);
+              rxTo(-ny * 4.5);
+              ryTo(nx * 4.5);
             };
             const onCellLeave = (): void => {
               rxTo(0);
@@ -495,8 +324,8 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
             const yTo = gsap.quickTo(btn, 'y', { duration: 0.55, ease: 'elastic.out(1, 0.45)' });
             const onBtnMove = (ev: MouseEvent): void => {
               const r = btn.getBoundingClientRect();
-              const dx = (ev.clientX - (r.left + r.width / 2)) * 0.22;
-              const dy = (ev.clientY - (r.top + r.height / 2)) * 0.26;
+              const dx = (ev.clientX - (r.left + r.width / 2)) * 0.2;
+              const dy = (ev.clientY - (r.top + r.height / 2)) * 0.24;
               xTo(dx);
               yTo(dy);
             };
@@ -524,7 +353,7 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
     { scope: rootRef },
   );
 
-  // Delegated Cursor Spotlight + Interactive Spectral Horizon Wave
+  // Delegated Cursor Radial Spotlight & Vector Coordinate Tracker
   const lastSpotRef = useRef<HTMLElement | null>(null);
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>): void => {
     if (cursorHudRef.current) {
@@ -545,31 +374,6 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
     }
   };
 
-  const handleSpectralMove = (e: ReactPointerEvent<HTMLDivElement>): void => {
-    const el = spectralHorizonRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    if (r.width <= 0) return;
-    const normX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const cols = el.querySelectorAll<HTMLElement>('.enlighten-spectral-col');
-    const total = cols.length;
-    cols.forEach((col, i) => {
-      const base = SPECTRAL_COLUMNS[i] ?? 0.2;
-      const dist = Math.abs(i / Math.max(1, total - 1) - normX);
-      const boost = Math.exp(-dist * dist * 42) * 0.36;
-      col.style.setProperty('--col-h', `${Math.min(1, base + boost).toFixed(3)}`);
-    });
-  };
-
-  const handleSpectralLeave = (): void => {
-    const el = spectralHorizonRef.current;
-    if (!el) return;
-    const cols = el.querySelectorAll<HTMLElement>('.enlighten-spectral-col');
-    cols.forEach((col, i) => {
-      col.style.setProperty('--col-h', `${(SPECTRAL_COLUMNS[i] ?? 0.2).toFixed(3)}`);
-    });
-  };
-
   const handlePointerLeave = (): void => {
     if (lastSpotRef.current) {
       lastSpotRef.current.style.setProperty('--spot-opacity', '0');
@@ -577,19 +381,17 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
     }
   };
 
-  const currentStage = ENGINEERING_STACK[activeStageIdx] ?? ENGINEERING_STACK[0];
-
   return (
     <div
       ref={rootRef}
       data-testid="page-landing"
-      className="portal-landing enlighten-overview"
+      className="portal-landing tw-overview"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* Sticky Scrubbed Telemetry & Cursor Rail (non-focusable) */}
+      {/* Sticky Scrubbed Telemetry Rail (non-focusable) */}
       <div className="overview-scroll-rail" aria-hidden="true">
-        <span ref={chapterTagRef}>ACT 01 // DOT-MATRIX GLOBE</span>
+        <span ref={chapterTagRef}>01 // STUDIO GLOBE</span>
         <div className="bench-scroll-track">
           <div ref={scrollFillRef} className="bench-scroll-fill" />
         </div>
@@ -597,89 +399,72 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
         <span ref={scrollPctRef}>top</span>
       </div>
 
-      {/* Act I: Centered Cinema Hero + Rising 3D GLSL Dot-Matrix Globe + Telemetry HUDs */}
-      <section
-        className="enlighten-hero bench-spotlight-surface"
-        aria-labelledby="portal-welcome-heading"
-      >
-        <div className="enlighten-hero-header">
-          <div className="enlighten-tag">SIH1672 // PASSIVE BOT DETECTION</div>
-          <h2 id="portal-welcome-heading" className="enlighten-hero-h2">
-            When verification is a puzzle, humans pay the tax.
+      {/* 1. Centered Two-Tone Editorial Hero + Scroll-Expanding 3D Studio Workspace */}
+      <section className="tw-hero-section" aria-labelledby="portal-welcome-heading">
+        <div className="tw-hero-copy">
+          <h2 id="portal-welcome-heading" className="tw-hero-h2">
+            Verify real residents
+            <br />
+            without a single
+            <br />
+            <span className="tw-accent-text">visual puzzle.</span>
           </h2>
-          <p className="enlighten-hero-lead">
-            Replace distorted text and image CAPTCHAs with sub-5 ms pointer and key-timing
-            kinematics. Action-bound <code>X-Human-Token</code> enforcement with zero typed
-            characters collected.
+          <p className="tw-hero-sub">
+            The passive behavioural guard that scores pointer splines, key-class cadence, and 13
+            browser integrity checks in under 5 ms, then signs an action-bound{' '}
+            <code>X-Human-Token</code> with zero typed characters collected.
           </p>
-          <div className="enlighten-hero-cue" aria-hidden="true">
-            <span className="enlighten-cue-glyph">+</span>
-            <span>Scroll to inspect live architecture</span>
+          <div className="tw-hero-pill-cue" aria-hidden="true">
+            <span className="tw-cue-box">BG</span>
+            <span>SIH1672 Passive Engine // Scroll to explore</span>
           </div>
         </div>
 
         <OverviewDotSphereStage isDark={theme === 'dark'} scrollProgressRef={heroScrollRef} />
       </section>
 
-      {/* Act II: Scroll-Illuminated Manifesto + Fluted Spectral Horizon + 3-Column Workflows */}
-      <section className="enlighten-horizon-act" aria-labelledby="portal-services-heading">
-        <div className="enlighten-manifesto-block">
-          <p className="enlighten-manifesto-text">
-            {MANIFESTO_SEGMENTS.map((seg, idx) => (
-              <span key={idx} data-manifesto-line={idx} className="enlighten-manifesto-line">
-                {seg}{' '}
-              </span>
-            ))}
-          </p>
+      {/* 2. Three Visual-Preview Resident Workflow Cards (`00:12`–`00:13` style; Tab #8 = goto-login) */}
+      <section
+        className="tw-workflows-section"
+        data-overview-deck="workflows"
+        aria-labelledby="portal-services-heading"
+      >
+        <div className="tw-editorial-head">
+          <h3 id="portal-services-heading" className="tw-two-tone-h3">
+            Protected resident workflows,
+            <br />
+            <span data-highlight-reveal>wired for zero friction.</span>
+          </h3>
         </div>
 
-        {/* 37-Column Stepped Fluted Vertical Spectral Horizon (Cursor-Reactive) */}
-        <div
-          ref={spectralHorizonRef}
-          className="enlighten-spectral-horizon"
-          aria-hidden="true"
-          onPointerMove={handleSpectralMove}
-          onPointerLeave={handleSpectralLeave}
-        >
-          {SPECTRAL_COLUMNS.map((h, idx) => (
-            <span
-              key={idx}
-              className="enlighten-spectral-col"
-              data-core={Math.abs(idx - 18) <= 4 ? 'true' : 'false'}
-              style={{ '--col-h': `${h}` } as Record<string, string>}
-            />
-          ))}
-        </div>
-
-        {/* Flush 3-Column Hairline Protected Resident Workflows (Tab #8 = goto-login) */}
-        <div className="enlighten-workflows-wrap" data-overview-deck="workflows">
-          <div className="enlighten-workflows-head">
-            <h3 id="portal-services-heading" className="enlighten-h3-compact">
-              Protected resident workflows
-            </h3>
-            <span className="enlighten-mono-note">
-              SELECT ANY ENDPOINT TO EXERCISE LIVE WIRE TELEMETRY
-            </span>
-          </div>
-
-          <div className="portal-swiss-matrix enlighten-three-grid">
-            {SERVICE_DIRECTORY.map((service) => (
-              <article
-                key={service.id}
-                data-testid={service.testId}
-                className="portal-matrix-cell bench-spotlight-surface"
-              >
-                <div>
-                  <div className="enlighten-card-top">
-                    <div className="enlighten-square-badge">
-                      <FlowBadgeGlyph id={service.id} />
-                    </div>
-                    <span className="portal-matrix-route">{service.routeTag}</span>
+        <div className="tw-workflow-grid">
+          {SERVICE_DIRECTORY.map((service) => (
+            <article
+              key={service.id}
+              data-testid={service.testId}
+              className="tw-workflow-card bench-spotlight-surface"
+            >
+              <div>
+                {/* Color-Blocked Mini UI Preview Frame (inspired by Typewave Frames/Styles/Variables) */}
+                <div className="tw-card-preview-pad" data-tone={service.tone} aria-hidden="true">
+                  <div className="tw-mini-ui-card">
+                    <div className="tw-mini-ui-head">{service.previewHead}</div>
+                    {service.previewLines.map((ln) => (
+                      <div key={ln} className="tw-mini-ui-row">
+                        {ln}
+                      </div>
+                    ))}
                   </div>
+                </div>
+
+                <div className="tw-workflow-body">
+                  <span className="portal-matrix-route">{service.routeTag}</span>
                   <h4>{service.title}</h4>
                   <p className="portal-matrix-desc">{service.description}</p>
                 </div>
+              </div>
 
+              <div className="tw-workflow-foot">
                 <button
                   type="button"
                   data-testid={`goto-${service.id}`}
@@ -689,141 +474,17 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
                   <span>{service.actionLabel}</span>
                   <ChevronSvg />
                 </button>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Act III: Curtain-Framed BotGuard Engine Console & Trajectory Physics Lab */}
-      <TrajectorySandboxDeck />
-
-      {/* Act IV: Sticky 4-Tab Capability Rail + Split-Screen Interactive Suite */}
-      <OverviewDefenceMatrixDeck
-        onNavigate={onNavigate}
-        isDark={theme === 'dark'}
-        activeCapIdx={activeCapIdx}
-        onSelectCapIdx={setActiveCapIdx}
-      />
-
-      {/* Act V: Asymmetric Full-Spectrum Engineering Stack + Scrubbed Pipeline */}
-      <section
-        className="enlighten-stack-section bench-spotlight-surface"
-        data-overview-deck="stack"
-        aria-labelledby="portal-pipeline-heading"
-      >
-        <div className="enlighten-stack-left">
-          <span className="enlighten-tag">+ OUR ARCHITECTURE</span>
-          <h3 id="portal-pipeline-heading" className="enlighten-h3-left">
-            Full-spectrum engineering for resident portals.
-          </h3>
-          <p className="enlighten-sub-left">
-            Every layer from browser ring-buffer sampling to cryptographic token verification runs
-            within strict sub-5 ms and zero-PII boundaries.
-          </p>
-
-          <div className="portal-token-sim" aria-hidden="true">
-            <div className="portal-token-sim-head">
-              <span>VERIFICATION PIPELINE</span>
-              <span>{currentStage?.num}</span>
-            </div>
-            <div className="portal-token-beam-track">
-              <div ref={beamRef} className="portal-token-beam-fill" />
-            </div>
-            <div className="portal-token-kv">
-              <span className="portal-token-k">active_phase</span>
-              <span className="portal-token-v">{currentStage?.phaseLabel}</span>
-              <span className="portal-token-k">telemetry_scope</span>
-              <span className="portal-token-v">{currentStage?.tokenStatus}</span>
-              <span className="portal-token-k">raw_trace_db</span>
-              <span className="portal-token-v">disabled (zero PII)</span>
-            </div>
-          </div>
-        </div>
-
-        <ol className="enlighten-stack-list">
-          {ENGINEERING_STACK.map((item, idx) => (
-            <li key={item.num} className="enlighten-stack-row" data-active={activeStageIdx === idx}>
-              <div className="enlighten-stack-num">{item.num}</div>
-              <div className="enlighten-stack-copy">
-                <h4>{item.title}</h4>
-                <p>{item.detail}</p>
               </div>
-              <div className="enlighten-stack-meta">{item.phaseLabel}</div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Act VI: 4-Column Numbered Session Profiles Grid (+ 001 to + 004) */}
-      <section
-        className="enlighten-domains-section"
-        data-overview-deck="domains"
-        aria-labelledby="overview-domains-heading"
-      >
-        <div className="enlighten-centered-head">
-          <span className="enlighten-tag">+ TRAFFIC DOMAINS</span>
-          <h3 id="overview-domains-heading" className="enlighten-h3">
-            Custom-built for every session profile.
-          </h3>
-          <p className="enlighten-sub">
-            Non-punitive accessibility for legitimate citizens paired with layered resistance
-            against automated traffic.
-          </p>
-        </div>
-
-        <div className="enlighten-four-grid">
-          {TRAFFIC_PROFILES.map((prof) => (
-            <article key={prof.idx} className="enlighten-domain-col bench-spotlight-surface">
-              <div>
-                <span className="enlighten-domain-idx">{prof.idx}</span>
-                <h4>{prof.title}</h4>
-                <p>{prof.detail}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate(prof.target)}
-                className="enlighten-link-btn overview-magnetic-btn"
-              >
-                <ChevronSvg />
-                <span>{prof.cta}</span>
-              </button>
             </article>
           ))}
         </div>
       </section>
 
-      {/* Act VII: Command Telemetry Banner with Right-Side Rising Fluted Spectral Columns */}
-      <section
-        className="enlighten-command-banner bench-spotlight-surface"
-        data-overview-deck="command"
-        aria-labelledby="overview-command-heading"
-      >
-        <div className="enlighten-command-copy">
-          <h3 id="overview-command-heading">Command live verification telemetry.</h3>
-          <p>
-            Explore real-time score histograms, the 1,080-particle 3D behavioural fusion manifold,
-            draggable policy thresholds, and TTL retention purges inside the operational console.
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate('admin')}
-            className="portal-button overview-magnetic-btn"
-          >
-            Inspect Live Security Console
-          </button>
-        </div>
+      {/* 3. Sticky 3-Card Overlapping Color-Blocked Stack (`[1]`, `[2]`, `[3]`) */}
+      <OverviewStackingCardsDeck isDark={theme === 'dark'} />
 
-        <div className="enlighten-command-stairs" aria-hidden="true">
-          {FOOTER_STAIR_COLUMNS.map((h, idx) => (
-            <span
-              key={idx}
-              className="enlighten-stair-col"
-              style={{ height: `${Math.round(h * 100)}%`, opacity: 0.25 + h * 0.75 }}
-            />
-          ))}
-        </div>
-      </section>
+      {/* 4–8. Morphing Device Stage, 13-Rule Wave Strip, SDK/Wire Exports, Bands, Q&A & Launch */}
+      <OverviewInteractiveShowcaseDecks onNavigate={onNavigate} />
     </div>
   );
 }

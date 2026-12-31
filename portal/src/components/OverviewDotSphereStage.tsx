@@ -1,16 +1,13 @@
 /**
- * Hero Dot-Matrix Sphere Stage + Drifting Packet Bars + Live Telemetry HUDs
- * (`OverviewDotSphereStage.tsx`).
+ * Scroll-Expanding Studio Workspace Hero Stage (`OverviewDotSphereStage.tsx`).
  *
- * Recreates the dramatic centered globe + drifting horizontal data-packet bars +
- * floating dark telemetry callouts from the reference landing video, tailored 100%
- * to BotGuard's sub-5 ms zero-PII passive behavioural verification engine.
- *
- * Accessibility & Test Safety:
- *  - Contains ZERO focusable controls (`<button>`, `<a>`, `[tabindex="0"]`), preserving
- *    the strict keyboard E2E invariant where Tab #8 lands directly on `[data-testid="goto-login"]`.
- *  - Gracefully falls back to a crisp architectural dot-matrix SVG blueprint in headless
- *    unit tests (`happy-dom`) and under `prefers-reduced-motion: reduce`.
+ * Inspired by the reference Typewave scroll-expanding studio canvas (`00:04`–`00:06`):
+ *  - Peeks up beneath the centered hero typography as a bold saturated Emerald-Jade stage
+ *    with a luminous circular halo, then expands smoothly to full container width on scroll.
+ *  - Frames a dark 3-pane BotGuard Studio Workspace (left Modality Tree, center floating
+ *    3,800-point 3D GLSL Dot-Matrix Globe + live 60fps pointer-velocity oscilloscope, right
+ *    Feature Scale Inspector, and bottom dock toolbar).
+ *  - Zero focusable elements (`aria-hidden="true"`), keeping Tab #8 locked to `goto-login`.
  */
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -45,43 +42,33 @@ class DotSphereErrorBoundary extends Component<
 function StaticGlobeBlueprint(): ReactNode {
   return (
     <div className="enlighten-globe-fallback" aria-hidden="true">
-      <svg viewBox="0 0 520 340" width="100%" height="100%" fill="none">
+      <svg viewBox="0 0 420 250" width="100%" height="100%" fill="none">
         <circle
-          cx="260"
-          cy="230"
-          r="176"
+          cx="210"
+          cy="152"
+          r="118"
           stroke="var(--signal-jade)"
-          strokeOpacity="0.38"
+          strokeOpacity="0.45"
           strokeWidth="1.4"
           strokeDasharray="3 5"
         />
         <ellipse
-          cx="260"
-          cy="230"
-          rx="128"
-          ry="176"
+          cx="210"
+          cy="152"
+          rx="84"
+          ry="118"
           stroke="var(--signal-jade)"
-          strokeOpacity="0.28"
+          strokeOpacity="0.3"
           strokeWidth="1.2"
           strokeDasharray="2 5"
         />
         <ellipse
-          cx="260"
-          cy="230"
-          rx="64"
-          ry="176"
+          cx="210"
+          cy="128"
+          rx="112"
+          ry="24"
           stroke="var(--signal-jade)"
-          strokeOpacity="0.22"
-          strokeWidth="1.1"
-          strokeDasharray="2 5"
-        />
-        <ellipse
-          cx="260"
-          cy="176"
-          rx="166"
-          ry="34"
-          stroke="var(--signal-jade)"
-          strokeOpacity="0.3"
+          strokeOpacity="0.34"
           strokeWidth="1.2"
           strokeDasharray="3 4"
         />
@@ -90,35 +77,23 @@ function StaticGlobeBlueprint(): ReactNode {
   );
 }
 
-const LEFT_PACKETS: ReadonlyArray<{ top: string; left: string; width: string; bright?: boolean }> =
-  [
-    { top: '16%', left: '2%', width: '28px' },
-    { top: '24%', left: '5%', width: '34px', bright: true },
-    { top: '33%', left: '1%', width: '24px' },
-    { top: '41%', left: '9%', width: '42px', bright: true },
-    { top: '47%', left: '4%', width: '58px', bright: true },
-    { top: '53%', left: '12%', width: '46px' },
-    { top: '61%', left: '6%', width: '30px', bright: true },
-    { top: '70%', left: '3%', width: '26px' },
-    { top: '78%', left: '10%', width: '36px' },
-  ];
+const LEFT_CHANNELS = [
+  { label: 'Pointer Spline', active: true },
+  { label: 'Velocity & Jerk', active: false },
+  { label: 'Key-Class Timing', active: false },
+  { label: 'Integrity R01-R13', active: false },
+  { label: 'Nonce Binding', active: false },
+  { label: 'Step-Up Hold', active: false },
+] as const;
 
-const RIGHT_PACKETS: ReadonlyArray<{
-  top: string;
-  right: string;
-  width: string;
-  bright?: boolean;
-}> = [
-  { top: '14%', right: '3%', width: '30px' },
-  { top: '23%', right: '7%', width: '38px', bright: true },
-  { top: '32%', right: '2%', width: '26px' },
-  { top: '42%', right: '10%', width: '44px', bright: true },
-  { top: '48%', right: '4%', width: '62px', bright: true },
-  { top: '54%', right: '13%', width: '40px' },
-  { top: '63%', right: '6%', width: '32px', bright: true },
-  { top: '72%', right: '2%', width: '28px' },
-  { top: '80%', right: '9%', width: '34px' },
-];
+const RIGHT_SCALES = [
+  {
+    group: 'mouse // lightgbm',
+    rows: ['120 // kinematics', '3.1 ms // median', '10s // ring cap'],
+  },
+  { group: 'keyboard // logreg', rows: ['31 // intervals', '0 // chars read', 'flight & dwell'] },
+  { group: 'policy // bands', rows: ['low // allow', 'med // 0.9s hold', 'high // deny'] },
+] as const;
 
 export interface OverviewDotSphereStageProps {
   isDark: boolean;
@@ -131,7 +106,7 @@ export function OverviewDotSphereStage({
 }: OverviewDotSphereStageProps): ReactNode {
   const [webglReady, setWebglReady] = useState(false);
   const wavePathRef = useRef<SVGPathElement>(null);
-  const velocityReadoutRef = useRef<HTMLDivElement>(null);
+  const velocityReadoutRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const ok = canRenderWebGL();
@@ -139,7 +114,7 @@ export function OverviewDotSphereStage({
     if (!ok) return undefined;
 
     let rafId = 0;
-    const samples = new Array<number>(28).fill(0);
+    const samples = new Array<number>(34).fill(0);
     let lastX = 0;
     let lastY = 0;
     let lastT = performance.now();
@@ -162,8 +137,8 @@ export function OverviewDotSphereStage({
       samples.push(Math.min(1, latestSpeed / 1500 + idleBreath));
 
       if (wavePathRef.current) {
-        const w = 156;
-        const h = 24;
+        const w = 220;
+        const h = 26;
         const step = w / (samples.length - 1);
         let d = '';
         for (let i = 0; i < samples.length; i += 1) {
@@ -193,110 +168,94 @@ export function OverviewDotSphereStage({
   const fallback = <StaticGlobeBlueprint />;
 
   return (
-    <div className="enlighten-globe-stage" aria-hidden="true">
-      {/* Left & Right Drifting Data-Packet Pixel Clusters */}
-      <div className="enlighten-packets enlighten-packets-left">
-        {LEFT_PACKETS.map((pkt, idx) => (
-          <span
-            key={idx}
-            className="enlighten-packet-bar"
-            data-bright={pkt.bright ? 'true' : 'false'}
-            style={{ top: pkt.top, left: pkt.left, width: pkt.width }}
-          />
+    <div className="tw-hero-stage-shell" aria-hidden="true">
+      {/* Left Studio Sidebar */}
+      <aside className="tw-studio-rail tw-studio-rail-left">
+        <div className="tw-rail-head">
+          <span>Telemetry</span>
+          <span>v1</span>
+        </div>
+        <div className="tw-rail-list">
+          {LEFT_CHANNELS.map((ch) => (
+            <div key={ch.label} className="tw-rail-item" data-active={ch.active ? 'true' : 'false'}>
+              {ch.label}
+            </div>
+          ))}
+        </div>
+        <div className="tw-rail-foot">PII: 0 CHARS</div>
+      </aside>
+
+      {/* Vibrant Color-Blocked Canvas + Circular Halo + Floating Dark 3D Modal */}
+      <div className="tw-studio-canvas">
+        <div className="tw-studio-halo" />
+
+        <div className="tw-studio-modal">
+          <div className="tw-modal-topbar">
+            <span className="tw-modal-brand">BotGuard // Passive Engine</span>
+            <div className="tw-modal-tabs">
+              <span className="is-active">Kinematics</span>
+              <span>Rules</span>
+              <span>Token</span>
+            </div>
+            <span className="tw-modal-latency" ref={velocityReadoutRef}>
+              &lt; 5.0 ms
+            </span>
+          </div>
+
+          <div className="tw-modal-globe-wrap">
+            {webglReady ? (
+              <DotSphereErrorBoundary fallback={fallback}>
+                <Suspense fallback={fallback}>
+                  <LazyOverviewDotSphere3D isDark={isDark} scrollProgressRef={scrollProgressRef} />
+                </Suspense>
+              </DotSphereErrorBoundary>
+            ) : (
+              fallback
+            )}
+          </div>
+
+          <div className="tw-modal-osc-bar">
+            <span>LIVE POINTER VELOCITY WAVE</span>
+            <svg className="tw-modal-spark" viewBox="0 0 220 26" fill="none">
+              <path
+                ref={wavePathRef}
+                d="M 0 20 L 220 20"
+                stroke="var(--signal-jade)"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>X-Human-Token // READY</span>
+          </div>
+        </div>
+
+        {/* Floating Studio Dock Pill at Bottom Center */}
+        <div className="tw-studio-dock">
+          <span className="is-active">120f Mouse</span>
+          <span>31f Key</span>
+          <span>13 Rules</span>
+          <span>HMAC-SHA256</span>
+        </div>
+      </div>
+
+      {/* Right Studio Inspector Sidebar */}
+      <aside className="tw-studio-rail tw-studio-rail-right">
+        <div className="tw-rail-head">
+          <span>Inspector</span>
+          <span>live</span>
+        </div>
+        {RIGHT_SCALES.map((grp) => (
+          <div key={grp.group} className="tw-inspector-group">
+            <div className="tw-inspector-title">{grp.group}</div>
+            {grp.rows.map((r) => (
+              <div key={r} className="tw-inspector-row">
+                <span>Bg</span>
+                <span>{r}</span>
+              </div>
+            ))}
+          </div>
         ))}
-      </div>
-
-      <div className="enlighten-packets enlighten-packets-right">
-        {RIGHT_PACKETS.map((pkt, idx) => (
-          <span
-            key={idx}
-            className="enlighten-packet-bar"
-            data-bright={pkt.bright ? 'true' : 'false'}
-            style={{ top: pkt.top, right: pkt.right, width: pkt.width }}
-          />
-        ))}
-      </div>
-
-      {/* Central Rising 3D GLSL Dot-Matrix Verification Globe */}
-      <div className="enlighten-globe-canvas-wrap">
-        {webglReady ? (
-          <DotSphereErrorBoundary fallback={fallback}>
-            <Suspense fallback={fallback}>
-              <LazyOverviewDotSphere3D isDark={isDark} scrollProgressRef={scrollProgressRef} />
-            </Suspense>
-          </DotSphereErrorBoundary>
-        ) : (
-          fallback
-        )}
-      </div>
-
-      {/* Floating Telemetry Callout HUD 1: Top-Left Latency & Live Velocity Sparkline */}
-      <div className="enlighten-hud enlighten-hud-top-left" data-hero-hud="1">
-        <div className="enlighten-hud-kicker">ONNX + 13-RULE SCORING</div>
-        <div className="enlighten-hud-big" ref={velocityReadoutRef}>
-          &lt; 5.0 ms
-        </div>
-        <svg className="enlighten-hud-spark" viewBox="0 0 156 24" fill="none">
-          <path
-            ref={wavePathRef}
-            d="M 0 19 L 156 19"
-            stroke="var(--signal-jade)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-        <div className="enlighten-hud-sub">TARGET: /PORTAL-API/*</div>
-      </div>
-
-      {/* Floating Telemetry Callout HUD 2: Bottom-Left Signals by Modality Meter */}
-      <div className="enlighten-hud enlighten-hud-bottom-left" data-hero-hud="2">
-        <div className="enlighten-hud-card-title">Signals by Modality</div>
-        <div className="enlighten-hud-bars">
-          <div className="enlighten-hud-bar-row">
-            <span>POINTER</span>
-            <div className="enlighten-hud-bar-track">
-              <div className="enlighten-hud-bar-fill is-active" style={{ width: '88%' }} />
-            </div>
-          </div>
-          <div className="enlighten-hud-bar-row">
-            <span>KEY TIMING</span>
-            <div className="enlighten-hud-bar-track">
-              <div className="enlighten-hud-bar-fill" style={{ width: '72%' }} />
-            </div>
-          </div>
-          <div className="enlighten-hud-bar-row">
-            <span>13 RULES</span>
-            <div className="enlighten-hud-bar-track">
-              <div className="enlighten-hud-bar-fill" style={{ width: '64%' }} />
-            </div>
-          </div>
-          <div className="enlighten-hud-bar-row">
-            <span>HMAC NONCE</span>
-            <div className="enlighten-hud-bar-track">
-              <div className="enlighten-hud-bar-fill" style={{ width: '94%' }} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Floating Telemetry Callout HUD 3: Right Zero-PII Verification Channels */}
-      <div className="enlighten-hud enlighten-hud-bottom-right" data-hero-hud="3">
-        <div className="enlighten-hud-kicker">VERIFY WITH</div>
-        <div className="enlighten-hud-list">
-          <div className="enlighten-hud-list-item is-highlight">
-            <strong>Pointer Kinematics</strong>
-            <span>120 CURVATURE &amp; JERK FEATURES</span>
-          </div>
-          <div className="enlighten-hud-list-item">
-            <strong>Key-Class Timing</strong>
-            <span>31 FLIGHT/DWELL // 0 CHARS</span>
-          </div>
-          <div className="enlighten-hud-list-item">
-            <strong>Tactile Step-Up</strong>
-            <span>0.9S HOLD OR SINGLE KEY</span>
-          </div>
-        </div>
-      </div>
+      </aside>
     </div>
   );
 }
