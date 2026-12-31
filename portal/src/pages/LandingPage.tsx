@@ -1,28 +1,34 @@
 /**
  * Overview tab (`LandingPage.tsx`) for the Mock Resident Self-Service Portal (P7-02).
  *
- * Inspired by the Typewave (`Antigravity2.mp4`) bold studio aesthetic & scroll choreography,
- * engineered 100% around SIH1672 Passive BotGuard:
- *  1. Centered Two-Tone Editorial Hero + Scroll-Expanding 3-Pane Studio Workspace framing the
- *     3,800-point 3D GLSL Dot-Matrix Verification Globe (`OverviewDotSphereStage`).
- *  2. Three Visual-Preview Protected Resident Workflow Cards (`card-login`/`goto-login` at Tab #8,
- *     `card-update-details`, `card-centre-search`), each topped with a vibrant color-framed UI
- *     miniature + 3D perspective card tilt + magnetic CTAs.
- *  3. Sticky 3-Card Overlapping Color-Blocked Stack (`[1]`, `[2]`, `[3]`) embedding our live
- *     Hooke's-Law Spring-Spline Lab, 5,184-vertex 3D GLSL Wavefield, and 4-Tier Vector Router
- *     (`OverviewStackingCardsDeck`).
- *  4. Scroll-Morphing Device Modality Frame, Wave-Choreographed 13-Rule Folder Tile Strip (`R01`–`R13`),
- *     Alternating Color-Framed SDK & Wire-Schema Export Windows, Ticket-Notched Decision Bands,
- *     Interactive Architecture Q&A Accordion, and Closing Studio Launch Card
- *     (`OverviewInteractiveShowcaseDecks`).
+ * Inspired by Swash (`Antigravity3.mp4`) kinetic editorial typography, 3D poster helix,
+ * multimedia bento cards, and interactive ASCII monument, engineered for SIH1672 Passive BotGuard:
+ *  - Act 1: 3D Helical Orbiting Poster Ribbon Hero + Signal Jade Bounding-Box Headline
+ *    (`Proof that [flows]`, `OverviewHelixHeroStage`).
+ *  - Act 2: Centered Scroll-Scrubbed Mixed Bold Sans + Italic Editorial Serif Manifesto.
+ *  - Act 3: `"Protected *flows*, not puzzles"` — 3 Swash-Style Bento Workflow Cards (`card-login` /
+ *    `goto-login` at Tab #8, `card-update-details`, `card-centre-search`) featuring a crisp white
+ *    floating wire sheet, kinetic `dt / ms` vector glyphs, and a 3D rotating kinetic-typography
+ *    sphere (`OverviewTypeSphereCanvas`).
+ *  - Act 4: `"Every move leaves a *signature*"` — Full-Width Dot-Grid Signature Studio with Aurora
+ *    Spring-Spline Stage, 5,184-Vertex 3D GLSL Wavefield, `PARAMETERS` inspector, and Dual-Track
+ *    Interactive Timeline (`OverviewSignatureStudioDeck`).
+ *  - Act 5–7: `"Guard the whole *frame*"` 3-Card Multimedia Bento (35mm Citizen Photography +
+ *    Filmstrip, Tumbling Signal Pills + CLI, Northern-Lights Shader Switcher), `"Inspect it by
+ *    taking one *apart*"` Scroll-Gliding Visual Specimen Strip, `"Zero puzzles to *start*"` Dual
+ *    Cards, and `"Before you *ask*"` `+` Hairline FAQ (`OverviewMultimediaDecks`).
+ *  - Act 8: Monumental Cursor-Reactive Emerald ASCII / Halftone `"BotGuard"` Matrix
+ *    (`OverviewAsciiMonument`).
  */
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { OverviewDotSphereStage } from '../components/OverviewDotSphereStage.js';
-import { OverviewInteractiveShowcaseDecks } from '../components/OverviewInteractiveShowcaseDecks.js';
-import { OverviewStackingCardsDeck } from '../components/OverviewStackingCardsDeck.js';
+import { OverviewAsciiMonument } from '../components/OverviewAsciiMonument.js';
+import { OverviewHelixHeroStage } from '../components/OverviewHelixHeroStage.js';
+import { OverviewMultimediaDecks } from '../components/OverviewMultimediaDecks.js';
+import { OverviewSignatureStudioDeck } from '../components/OverviewSignatureStudioDeck.js';
+import { OverviewTypeSphereCanvas } from '../components/OverviewTypeSphereCanvas.js';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -33,63 +39,14 @@ export interface LandingPageProps {
   theme?: 'light' | 'dark';
 }
 
-const SERVICE_DIRECTORY: ReadonlyArray<{
-  id: Exclude<PortalPageId, 'landing' | 'admin'>;
-  testId: string;
-  tone: 'jade' | 'sand' | 'ochre';
-  title: string;
-  actionLabel: string;
-  description: string;
-  routeTag: string;
-  previewHead: string;
-  previewLines: readonly [string, string, string];
-}> = [
-  {
-    id: 'login',
-    testId: 'card-login',
-    tone: 'jade',
-    title: 'Resident login',
-    actionLabel: 'Open Resident login',
-    description:
-      'Submit a synthetic 12-digit identifier and dispatch a demo OTP protected against automated credential and SMS-flooding bots.',
-    routeTag: 'POST /portal-api/otp/request',
-    previewHead: 'OTP Gate // High Sensitivity',
-    previewLines: ['id_length: 12 (0 chars sent)', 'X-Human-Token: verified', 'band: low // allow'],
-  },
-  {
-    id: 'update-details',
-    testId: 'card-update-details',
-    tone: 'sand',
-    title: 'Update details',
-    actionLabel: 'Open Update details',
-    description:
-      'Exercise natural multi-field typing and pointer cadence across name, address, PIN code, and district without transmitting raw text.',
-    routeTag: 'POST /portal-api/details/update',
-    previewHead: 'Key-Class Timing // 31f',
-    previewLines: ['dwell_mean: 88.6 ms', 'flight_std: 39.7 ms', 'typed_chars_logged: 0'],
-  },
-  {
-    id: 'centre-search',
-    testId: 'card-centre-search',
-    tone: 'ochre',
-    title: 'Centre search',
-    actionLabel: 'Open Centre search',
-    description:
-      'Query synthetic citizen enrolment centres by PIN code or district with passive token verification against bulk scrapers.',
-    routeTag: 'POST /portal-api/centres/search',
-    previewHead: 'Scraper Guard // 13 Rules',
-    previewLines: ['R02_WEBDRIVER: clear', 'R11_UNTRUSTED: clear', 'latency: 2.9 ms'],
-  },
-];
-
 const OVERVIEW_CHAPTER_TAGS: ReadonlyArray<string> = [
-  '01 // STUDIO GLOBE',
-  '02 // RESIDENT FLOWS',
-  '03 // STICKY PIPELINE',
-  '04 // DEVICE PARITY',
-  '05 // 13-RULE WAVE',
-  '06 // SDK & WIRE',
-  '07 // BANDS & Q&A',
+  '01 // 3D POSTER HELIX',
+  '02 // MANIFESTO',
+  '03 // PROTECTED FLOWS',
+  '04 // SIGNATURE STUDIO',
+  '05 // MULTIMEDIA FRAME',
+  '06 // SPECIMEN GALLERY',
+  '07 // ASCII MONUMENT',
 ];
 
 function ChevronSvg(): ReactNode {
@@ -166,108 +123,59 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
           );
         }
 
-        // 2. Scroll-Expanding Hero Studio Workspace (`scale: 0.91 -> 1.0` like Typewave 00:04-00:06)
-        const heroShell = scopeEl.querySelector<HTMLElement>('.tw-hero-stage-shell');
-        if (heroShell) {
-          gsap.fromTo(
-            heroShell,
-            { scale: 0.92, y: 22 },
-            {
-              scale: 1,
-              y: 0,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: heroShell,
-                start: 'top 86%',
-                end: 'top 28%',
-                scrub: 0.35,
-                onUpdate: (self) => {
-                  heroScrollRef.current = self.progress;
-                },
-              },
-            },
-          );
-        }
-
-        // 3. Left-to-Right Scroll-Scrubbed Two-Tone Highlight Sweeps (`[data-highlight-reveal]`)
-        const highlights = Array.from(
-          scopeEl.querySelectorAll<HTMLElement>('[data-highlight-reveal]'),
-        );
-        for (const hl of highlights) {
-          gsap.fromTo(
-            hl,
-            { opacity: 0.68 },
-            {
-              opacity: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: hl,
-                start: 'top 96%',
-                end: 'top 72%',
-                scrub: 0.25,
-              },
-            },
-          );
-        }
-
-        // 4. Sticky Overlapping 3-Card Stack Depth Scaling (`[1]`, `[2]`, `[3]`)
-        const stackCards = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-stack-card]'));
-        stackCards.forEach((card, idx) => {
-          const nextCard = stackCards[idx + 1];
-          if (!nextCard) return;
-          gsap.to(card, {
-            scale: 0.962 - idx * 0.01,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: nextCard,
-              start: 'top 78%',
-              end: 'top 22%',
-              scrub: 0.3,
-            },
-          });
+        // 2. Hero 3D Helical Poster Ribbon Scroll Acceleration
+        ScrollTrigger.create({
+          trigger: '.sw-hero-theatre',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.35,
+          onUpdate: (self) => {
+            heroScrollRef.current = self.progress;
+          },
         });
 
-        // 5. Scroll-Morphing Browser -> Portrait Device Frame (`width: 100% -> 62%` on desktop)
-        if (window.matchMedia('(min-width: 961px)').matches) {
-          const morphDevice = scopeEl.querySelector<HTMLElement>('.tw-morph-device');
-          if (morphDevice) {
-            gsap.fromTo(
-              morphDevice,
-              { width: '100%' },
-              {
-                width: '68%',
-                ease: 'power1.inOut',
-                scrollTrigger: {
-                  trigger: '.tw-morph-section',
-                  start: 'top 70%',
-                  end: 'bottom 60%',
-                  scrub: 0.4,
-                },
+        // 3. Scroll-Illuminated Mixed Sans + Italic Serif Manifesto (`00:03.3` in video)
+        const manifestoSpans = Array.from(
+          scopeEl.querySelectorAll<HTMLElement>('[data-sw-manifesto]'),
+        );
+        if (manifestoSpans.length > 0) {
+          gsap.fromTo(
+            manifestoSpans,
+            { opacity: 0.36 },
+            {
+              opacity: 1,
+              stagger: 0.14,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: '.sw-manifesto-section',
+                start: 'top 86%',
+                end: 'bottom 48%',
+                scrub: 0.3,
               },
-            );
-          }
-        }
-
-        // 6. Sine-Wave 13-Rule Folder Tile Cascade into Alignment (`00:16` -> `00:17` in video)
-        const ruleFolders = Array.from(scopeEl.querySelectorAll<HTMLElement>('.tw-rule-folder'));
-        const ruleStrip = scopeEl.querySelector<HTMLElement>('.tw-rule-strip');
-        if (ruleStrip && ruleFolders.length > 0) {
-          gsap.from(ruleFolders, {
-            y: (i: number) => Math.sin(i * 0.72) * 30 + 18,
-            opacity: 0.35,
-            duration: 0.75,
-            stagger: 0.035,
-            ease: 'back.out(1.35)',
-            clearProps: 'opacity,transform',
-            scrollTrigger: {
-              trigger: ruleStrip,
-              start: 'top 88%',
-              once: true,
             },
-          });
+          );
         }
 
-        // 7. Progressive Section Batch Choreography
+        // 4. Horizontal Scroll-Linked Drift on the 6-Card Visual Specimen Strip (`00:12.0` in video)
+        const specTrack = scopeEl.querySelector<HTMLElement>('.sw-specimen-track');
+        if (specTrack && window.matchMedia('(min-width: 961px)').matches) {
+          gsap.fromTo(
+            specTrack,
+            { x: 0 },
+            {
+              x: -140,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '.sw-gallery-section',
+                start: 'top 88%',
+                end: 'bottom 20%',
+                scrub: 0.45,
+              },
+            },
+          );
+        }
+
+        // 5. Progressive Deck Reveal Choreography
         const decks = Array.from(scopeEl.querySelectorAll<HTMLElement>('[data-overview-deck]'));
         if (decks.length > 0) {
           ScrollTrigger.batch(decks, {
@@ -276,7 +184,7 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
             onEnter: (batch) => {
               gsap.from(batch, {
                 y: 26,
-                duration: 0.62,
+                duration: 0.64,
                 stagger: 0.08,
                 ease: 'power3.out',
                 clearProps: 'transform',
@@ -285,32 +193,32 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
           });
         }
 
-        // 8. Fine-Pointer 3D Perspective Card Tilt & Magnetic Buttons
+        // 6. Fine-Pointer 3D Bento Card Tilt & Magnetic Buttons
         if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
           const cleanups: Array<() => void> = [];
 
-          const cells = Array.from(scopeEl.querySelectorAll<HTMLElement>('.tw-workflow-card'));
-          for (const cell of cells) {
-            gsap.set(cell, { transformPerspective: 980 });
-            const rxTo = gsap.quickTo(cell, 'rotationX', { duration: 0.42, ease: 'power3.out' });
-            const ryTo = gsap.quickTo(cell, 'rotationY', { duration: 0.42, ease: 'power3.out' });
-            const onCellMove = (ev: MouseEvent): void => {
-              const r = cell.getBoundingClientRect();
+          const cards = Array.from(scopeEl.querySelectorAll<HTMLElement>('.sw-flow-bento-card'));
+          for (const card of cards) {
+            gsap.set(card, { transformPerspective: 980 });
+            const rxTo = gsap.quickTo(card, 'rotationX', { duration: 0.42, ease: 'power3.out' });
+            const ryTo = gsap.quickTo(card, 'rotationY', { duration: 0.42, ease: 'power3.out' });
+            const onMove = (ev: MouseEvent): void => {
+              const r = card.getBoundingClientRect();
               if (r.width <= 0 || r.height <= 0) return;
               const nx = (ev.clientX - r.left) / r.width - 0.5;
               const ny = (ev.clientY - r.top) / r.height - 0.5;
-              rxTo(-ny * 4.5);
-              ryTo(nx * 4.5);
+              rxTo(-ny * 4.2);
+              ryTo(nx * 4.2);
             };
-            const onCellLeave = (): void => {
+            const onLeave = (): void => {
               rxTo(0);
               ryTo(0);
             };
-            cell.addEventListener('mousemove', onCellMove);
-            cell.addEventListener('mouseleave', onCellLeave);
+            card.addEventListener('mousemove', onMove);
+            card.addEventListener('mouseleave', onLeave);
             cleanups.push(() => {
-              cell.removeEventListener('mousemove', onCellMove);
-              cell.removeEventListener('mouseleave', onCellLeave);
+              card.removeEventListener('mousemove', onMove);
+              card.removeEventListener('mouseleave', onLeave);
             });
           }
 
@@ -381,17 +289,19 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
     }
   };
 
+  const isDark = theme === 'dark';
+
   return (
     <div
       ref={rootRef}
       data-testid="page-landing"
-      className="portal-landing tw-overview"
+      className="portal-landing sw-overview"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
       {/* Sticky Scrubbed Telemetry Rail (non-focusable) */}
       <div className="overview-scroll-rail" aria-hidden="true">
-        <span ref={chapterTagRef}>01 // STUDIO GLOBE</span>
+        <span ref={chapterTagRef}>01 // 3D POSTER HELIX</span>
         <div className="bench-scroll-track">
           <div ref={scrollFillRef} className="bench-scroll-fill" />
         </div>
@@ -399,92 +309,147 @@ export function LandingPage({ onNavigate, theme = 'dark' }: LandingPageProps): R
         <span ref={scrollPctRef}>top</span>
       </div>
 
-      {/* 1. Centered Two-Tone Editorial Hero + Scroll-Expanding 3D Studio Workspace */}
-      <section className="tw-hero-section" aria-labelledby="portal-welcome-heading">
-        <div className="tw-hero-copy">
-          <h2 id="portal-welcome-heading" className="tw-hero-h2">
-            Verify real residents
-            <br />
-            without a single
-            <br />
-            <span className="tw-accent-text">visual puzzle.</span>
-          </h2>
-          <p className="tw-hero-sub">
-            The passive behavioural guard that scores pointer splines, key-class cadence, and 13
-            browser integrity checks in under 5 ms, then signs an action-bound{' '}
-            <code>X-Human-Token</code> with zero typed characters collected.
-          </p>
-          <div className="tw-hero-pill-cue" aria-hidden="true">
-            <span className="tw-cue-box">BG</span>
-            <span>SIH1672 Passive Engine // Scroll to explore</span>
-          </div>
-        </div>
+      {/* Act 1: 3D Helical Orbiting Poster Ribbon Hero (`Proof that [flows]`) */}
+      <OverviewHelixHeroStage scrollProgressRef={heroScrollRef} />
 
-        <OverviewDotSphereStage isDark={theme === 'dark'} scrollProgressRef={heroScrollRef} />
+      {/* Act 2: Centered Scroll-Scrubbed Mixed Sans + Italic Serif Manifesto (`00:03.3`) */}
+      <section className="sw-manifesto-section" aria-label="Passive verification manifesto">
+        <p className="sw-manifesto-p">
+          <span data-sw-manifesto>BotGuard ships physics, not puzzles. </span>
+          <span data-sw-manifesto>Spline curvature, jerk moments, key-class cadence, </span>
+          <span data-sw-manifesto>browser integrity checks: </span>
+          <span data-sw-manifesto>
+            every signal is <em>already passive</em>.{' '}
+          </span>
+          <span data-sw-manifesto>
+            Fill a form naturally, sign one action-bound token, and verification is done.
+          </span>
+        </p>
       </section>
 
-      {/* 2. Three Visual-Preview Resident Workflow Cards (`00:12`–`00:13` style; Tab #8 = goto-login) */}
+      {/* Act 3: "Protected *flows*, not puzzles" — 3 Swash Bento Workflow Cards (Tab #8 = goto-login) */}
       <section
-        className="tw-workflows-section"
+        className="sw-flows-section"
         data-overview-deck="workflows"
         aria-labelledby="portal-services-heading"
       >
-        <div className="tw-editorial-head">
-          <h3 id="portal-services-heading" className="tw-two-tone-h3">
-            Protected resident workflows,
+        <div className="sw-section-head">
+          <h3 id="portal-services-heading" className="sw-editorial-h3">
+            Protected <em>flows</em>,
             <br />
-            <span data-highlight-reveal>wired for zero friction.</span>
+            not puzzles
           </h3>
         </div>
 
-        <div className="tw-workflow-grid">
-          {SERVICE_DIRECTORY.map((service) => (
-            <article
-              key={service.id}
-              data-testid={service.testId}
-              className="tw-workflow-card bench-spotlight-surface"
-            >
-              <div>
-                {/* Color-Blocked Mini UI Preview Frame (inspired by Typewave Frames/Styles/Variables) */}
-                <div className="tw-card-preview-pad" data-tone={service.tone} aria-hidden="true">
-                  <div className="tw-mini-ui-card">
-                    <div className="tw-mini-ui-head">{service.previewHead}</div>
-                    {service.previewLines.map((ln) => (
-                      <div key={ln} className="tw-mini-ui-row">
-                        {ln}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+        <div className="sw-flows-bento">
+          {/* Bento Card 1: Resident Login + Crisp White Floating Wire Sheet (`00:05.3` Left) */}
+          <article data-testid="card-login" className="sw-flow-bento-card bench-spotlight-surface">
+            <div className="sw-flow-card-top">
+              <h4>
+                Resident login. <span>OTP dispatch without SMS-flooding bots</span>
+              </h4>
+              <p>
+                Submit a synthetic 12-digit identifier and attach a single-use{' '}
+                <code>X-Human-Token</code> before calling <code>/portal-api/otp/request</code>.
+              </p>
+              <button
+                type="button"
+                data-testid="goto-login"
+                onClick={() => onNavigate('login')}
+                className="portal-matrix-cta"
+              >
+                <span>Open Resident login</span>
+                <ChevronSvg />
+              </button>
+            </div>
 
-                <div className="tw-workflow-body">
-                  <span className="portal-matrix-route">{service.routeTag}</span>
-                  <h4>{service.title}</h4>
-                  <p className="portal-matrix-desc">{service.description}</p>
-                </div>
+            <div className="sw-white-sheet" aria-hidden="true">
+              <div className="sw-sheet-head">
+                <span className="sw-sheet-badge">BG</span>
+                <strong>Wire Envelope // OTP</strong>
               </div>
+              <div className="sw-sheet-summary">
+                <strong>151 features</strong> // 120 mouse // 31 key // 0 chars
+              </div>
+              <div className="sw-sheet-label">TOKEN HEADER</div>
+              <div className="sw-sheet-row">
+                <span className="sw-sheet-glyph">+</span>
+                <span>X-Human-Token // HMAC-SHA256</span>
+              </div>
+              <div className="sw-sheet-row">
+                <span className="sw-sheet-glyph">+</span>
+                <span>identifier_length: 12 (raw omitted)</span>
+              </div>
+            </div>
+          </article>
 
-              <div className="tw-workflow-foot">
-                <button
-                  type="button"
-                  data-testid={`goto-${service.id}`}
-                  onClick={() => onNavigate(service.id)}
-                  className="portal-matrix-cta"
-                >
-                  <span>{service.actionLabel}</span>
-                  <ChevronSvg />
-                </button>
-              </div>
-            </article>
-          ))}
+          {/* Bento Card 2: Update Details + Kinetic Vector Glyphs (`00:05.3` Middle) */}
+          <article
+            data-testid="card-update-details"
+            className="sw-flow-bento-card bench-spotlight-surface"
+          >
+            <div className="sw-flow-card-top">
+              <h4>
+                Update details. <span>Timing stays timing, never text</span>
+              </h4>
+              <p>
+                Multi-field typing across name, address, PIN code, and district records flight and
+                dwell cadence only at <code>/portal-api/details/update</code>.
+              </p>
+              <button
+                type="button"
+                data-testid="goto-update-details"
+                onClick={() => onNavigate('update-details')}
+                className="portal-matrix-cta"
+              >
+                <span>Open Update details</span>
+                <ChevronSvg />
+              </button>
+            </div>
+
+            <div className="sw-kinetic-glyphs" aria-hidden="true">
+              <div className="sw-glyph-line">dt/ms</div>
+              <div className="sw-glyph-line is-serif">0chr</div>
+            </div>
+          </article>
+
+          {/* Bento Card 3: Centre Search + 3D Rotating Typography Globe (`00:05.3` Right) */}
+          <article
+            data-testid="card-centre-search"
+            className="sw-flow-bento-card bench-spotlight-surface"
+          >
+            <div className="sw-flow-card-top">
+              <h4>
+                Centre search. <span>Stop bulk directory scrapers in 3D space</span>
+              </h4>
+              <p>
+                Query synthetic enrolment centres by PIN code or district with sub-5 ms passive
+                scoring on <code>/portal-api/centres/search</code>.
+              </p>
+              <button
+                type="button"
+                data-testid="goto-centre-search"
+                onClick={() => onNavigate('centre-search')}
+                className="portal-matrix-cta"
+              >
+                <span>Open Centre search</span>
+                <ChevronSvg />
+              </button>
+            </div>
+
+            <OverviewTypeSphereCanvas isDark={isDark} />
+          </article>
         </div>
       </section>
 
-      {/* 3. Sticky 3-Card Overlapping Color-Blocked Stack (`[1]`, `[2]`, `[3]`) */}
-      <OverviewStackingCardsDeck isDark={theme === 'dark'} />
+      {/* Act 4: "Every move leaves a *signature*" — Full-Width Studio & Dual-Track Timeline */}
+      <OverviewSignatureStudioDeck isDark={isDark} />
 
-      {/* 4–8. Morphing Device Stage, 13-Rule Wave Strip, SDK/Wire Exports, Bands, Q&A & Launch */}
-      <OverviewInteractiveShowcaseDecks onNavigate={onNavigate} />
+      {/* Acts 5–7: Multimedia Bento, Horizontal Visual Specimen Strip, Dual Cards & `+` FAQ */}
+      <OverviewMultimediaDecks onNavigate={onNavigate} />
+
+      {/* Act 8: Monumental Cursor-Reactive Emerald ASCII / Halftone "BotGuard" Matrix */}
+      <OverviewAsciiMonument isDark={isDark} />
     </div>
   );
 }
